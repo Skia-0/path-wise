@@ -6,7 +6,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import get_settings
 from app.utils.rate_limiter import limiter
 from app.utils.logger import logger
-from app.routers import health, auth, diagnostic, practice, rag, dashboard, study_path, evaluation
+from app.routers import health, auth, diagnostic, practice, rag, dashboard, study_path, evaluation, paper2
 
 settings = get_settings()
 
@@ -43,6 +43,7 @@ app.include_router(rag.router)
 app.include_router(dashboard.router)
 app.include_router(study_path.router)
 app.include_router(evaluation.router)
+app.include_router(paper2.router)
 
 
 @app.on_event("startup")
