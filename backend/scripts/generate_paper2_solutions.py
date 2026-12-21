@@ -28,6 +28,7 @@ def main() -> None:
     print(f"{len(rows)} Paper 2 questions to process.")
 
     report = []
+    misses_in_a_row = 0
     for i, r in enumerate(rows, 1):
         qid = str(r["id"])
         label = f"{r.get('subject')} {r.get('year')} Q{r.get('question_number')}{r.get('sub_question') or ''}"
@@ -38,6 +39,13 @@ def main() -> None:
         status = "cached" if was_cached else ("ok" if ai and agrees else ("DISAGREES" if ai else "NO-AI"))
         print(f"[{i}/{len(rows)}] {label}: {status}")
         report.append({"id": qid, "question": label, "status": status})
+        misses_in_a_row = misses_in_a_row + 1 if status == "NO-AI" else 0
+        if misses_in_a_row >= 3:
+            print(
+                "\nStopping: 3 questions in a row got no AI answer. Check GEMINI_API_KEY (or GROQ_API_KEY / "
+                "OPENROUTER_API_KEY) in backend/.env, restart, and run the script again. Nothing bad was cached."
+            )
+            break
         if not was_cached:
             time.sleep(4)  # stay under free-tier rate limits
 

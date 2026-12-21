@@ -99,7 +99,7 @@ def _call_gemini(prompt: str) -> Optional[str]:
                     logger.warning(f"Gemini model unavailable for this key, skipping: {model_name}")
                     break
 
-                if "API_KEY_INVALID" in msg or "PERMISSION_DENIED" in msg:
+                if "API_KEY_INVALID" in msg or "API key not valid" in msg or "UNAUTHENTICATED" in msg or "PERMISSION_DENIED" in msg:
                     _disabled_providers.add("gemini")
                     logger.error("Gemini rejected GEMINI_API_KEY. Fix the key in .env and restart.")
                     return None
