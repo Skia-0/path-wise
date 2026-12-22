@@ -102,26 +102,37 @@ def get_questions(
     limit: int,
 ) -> List[Paper2Question]:
     """
-    Topic mode: random sample of `limit` sub-questions on a topic.
-    Year mode: the whole Paper 2 for that year, in paper order.
-    No filter: random sample across the subject.
+    Questions are returned as whole parent questions (all parts a, b, c...), because a later part
+    often depends on an earlier one.
+
+    Topic mode: `limit` random parent questions that have at least one part on the topic.
+    Year mode: every question of that year's Paper 2, in paper order.
+    No filter: `limit` random parent questions from the subject.
     """
     supabase = get_supabase_client()
     query = supabase.table(PAPER2_QUESTIONS_TABLE).select(QUESTION_COLUMNS).eq("subject", subject)
-    if topic_id:
-        query = query.eq("topic_id", topic_id)
     if year:
         query = query.eq("year", year)
     rows = query.execute().data or []
     names = _topic_name_map(supabase)
 
-    if year and not topic_id:
-        rows.sort(key=lambda r: (r.get("question_number") or 0, r.get("sub_question") or ""))
-    else:
-        random.shuffle(rows)
-        rows = rows[:limit]
-        rows.sort(key=lambda r: (r.get("year") or 0, r.get("question_number") or 0, r.get("sub_question") or ""))
-    return [_to_question(r, names) for r in rows]
+    groups: Dict[Any, List[Dict[str, Any]]] = {}
+    for r in rows:
+        groups.setdefault((r.get("year") or 0, r.get("question_number") or 0), []).append(r)
+
+    keys = list(groups.keys())
+    if topic_id:
+        keys = [k for k in keys if any(str(r.get("topic_id")) == str(topic_id) for r in groups[k])]
+    if not (year and not topic_id):
+        random.shuffle(keys)
+        keys = keys[:limit]
+    keys.sort()
+
+    result: List[Paper2Question] = []
+    for k in keys:
+        parts = sorted(groups[k], key=lambda r: str(r.get("sub_question") or ""))
+        result.extend(_to_question(r, names) for r in parts)
+    return result
 
 
 def _build_prompt(row: Dict[str, Any]) -> str:

@@ -41,7 +41,7 @@ def paper2_questions(
     subject: str,
     topic_id: Optional[str] = None,
     year: Optional[int] = None,
-    limit: int = Query(5, ge=1, le=15),
+    limit: int = Query(3, ge=1, le=10),
     current_user: Any = Depends(get_current_user),
 ):
     try:

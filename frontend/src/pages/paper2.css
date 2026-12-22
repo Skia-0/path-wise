@@ -47,3 +47,14 @@
 .p2-mark-btn--yes { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
 .p2-mark-btn--no { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); }
 @media (max-width: 560px) { .p2-page { padding: 16px 14px 48px; } .p2-actions .btn-primary { width: 100%; } }
+
+.p2-diagram-file { margin-top: 4px; font-size: 11px; word-break: break-all; opacity: 0.8; }
+.p2-part { display: flex; flex-direction: column; gap: 12px; }
+.p2-part + .p2-part { border-top: 1px solid var(--border); padding-top: 16px; }
+.p2-part-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.p2-part-label { font-weight: 700; font-size: 16px; }
+.p2-recent-title { margin: 0; font-size: 16px; }
+.p2-recent { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--border); }
+.p2-recent-name { font-weight: 600; }
+.p2-recent-meta { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+.p2-recent-actions { display: flex; gap: 8px; }

@@ -148,3 +148,14 @@ def test_self_mark_is_logged_as_event(env):
     event = env.db.db["app_events"][0]
     assert event["event_type"] == "paper2_self_mark"
     assert event["metadata"] == {"question_id": "q1", "got_it": True}
+
+
+def test_topic_mode_returns_every_part_of_a_matching_question(env):
+    env.db.db["paper2_questions"].append(
+        {"id": "q3", "subject": "Core Mathematics", "year": 2020, "question_number": 2, "sub_question": "a",
+         "topic_id": "CM-03", "question_text": "Part (a) of the same question", "has_diagram": False,
+         "diagram_url": None, "model_answer": "x", "marks": 2}
+    )
+    r = env.client.get("/api/v1/paper2/questions", params={"subject": "Core Mathematics", "topic_id": "CM-02"})
+    # q1 (2020 Q2b) is on the topic; its sibling part q3 (2020 Q2a) must come with it, in a-then-b order.
+    assert [q["id"] for q in r.json()] == ["q3", "q1"]

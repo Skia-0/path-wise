@@ -28,7 +28,15 @@ function Diagram({ path }) {
   const [failed, setFailed] = useState(false);
   if (!path) return null;
   const src = diagramSrc(path);
-  if (!src || failed) return <div className="p2-diagram-missing">Diagram unavailable</div>;
+  if (!src || failed) {
+    const file = path.split("/").pop();
+    return (
+      <div className="p2-diagram-missing" title={path}>
+        Diagram unavailable
+        <div className="p2-diagram-file">{file}</div>
+      </div>
+    );
+  }
   return (
     <a href={src} target="_blank" rel="noreferrer" className="p2-diagram-link" title="Open the diagram at full size">
       <img className="p2-diagram" src={src} alt="Question diagram. Click to open at full size." onError={() => setFailed(true)} />
@@ -97,8 +105,7 @@ function SolutionView({ solution, onReport, reported }) {
   );
 }
 
-function QuestionCard({ q, index, mark, onMark }) {
-  const [solution, setSolution] = useState(null);
+function PartCard({ q, solution, onSolution, mark, onMark }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reported, setReported] = useState(false);
@@ -107,7 +114,7 @@ function QuestionCard({ q, index, mark, onMark }) {
     setLoading(true);
     setError("");
     try {
-      setSolution(await fetchPaper2Solution(q.id));
+      onSolution(q.id, await fetchPaper2Solution(q.id));
     } catch (err) {
       setError(describeError(err));
     } finally {
@@ -124,20 +131,12 @@ function QuestionCard({ q, index, mark, onMark }) {
     }
   }
 
-  const label = `Question ${q.question_number ?? index + 1}${q.sub_question ? `(${q.sub_question})` : ""}`;
-
   return (
-    <article className="p2-card">
-      <header className="p2-card-head">
-        <div>
-          <div className="p2-card-title">{label}</div>
-          <div className="p2-card-meta">
-            {q.year ? `WASSCE ${q.year}` : ""}
-            {q.topic_name ? ` · ${q.topic_name}` : ""}
-          </div>
-        </div>
+    <div className="p2-part">
+      <div className="p2-part-head">
+        {q.sub_question ? <span className="p2-part-label">({q.sub_question})</span> : <span />}
         {q.marks != null && <span className="p2-marks">{q.marks} marks</span>}
-      </header>
+      </div>
 
       <p className="p2-question">{q.question_text}</p>
       <Diagram path={q.diagram_url} />
@@ -174,8 +173,75 @@ function QuestionCard({ q, index, mark, onMark }) {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function QuestionCard({ number, parts, solutions, marks, onSolution, onMark }) {
+  const first = parts[0];
+  return (
+    <article className="p2-card">
+      <header className="p2-card-head">
+        <div className="p2-card-title">Question {number}</div>
+        <div className="p2-card-meta">
+          {first.year ? `WASSCE ${first.year}` : ""}
+          {first.topic_name ? ` · ${first.topic_name}` : ""}
+        </div>
+      </header>
+      {parts.map((q) => (
+        <PartCard
+          key={q.id}
+          q={q}
+          solution={solutions[q.id]}
+          onSolution={onSolution}
+          mark={marks[q.id]}
+          onMark={onMark}
+        />
+      ))}
     </article>
   );
+}
+
+function groupParts(questions) {
+  const groups = [];
+  const index = new Map();
+  for (const q of questions) {
+    const key = `${q.year}-${q.question_number}`;
+    if (!index.has(key)) {
+      index.set(key, groups.length);
+      groups.push([]);
+    }
+    groups[index.get(key)].push(q);
+  }
+  return groups;
+}
+
+const SETS_KEY = "pathwise_paper2_sets_v1";
+const MAX_SAVED_SETS = 10;
+
+function loadSets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETS_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSets(sets) {
+  try {
+    localStorage.setItem(SETS_KEY, JSON.stringify(sets.slice(0, MAX_SAVED_SETS)));
+  } catch {
+    // Storage can be full or blocked. The page still works without it.
+  }
+}
+
+function formatWhen(iso) {
+  try {
+    return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "";
+  }
 }
 
 export default function Paper2Page({ initialSubject = "Core Mathematics", onExit }) {
@@ -184,8 +250,8 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
   const [mode, setMode] = useState("topic");
   const [topicId, setTopicId] = useState("");
   const [year, setYear] = useState("");
-  const [questions, setQuestions] = useState(null);
-  const [marks, setMarks] = useState({});
+  const [savedSets, setSavedSets] = useState(loadSets);
+  const [activeId, setActiveId] = useState(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [loadingSet, setLoadingSet] = useState(false);
   const [error, setError] = useState("");
@@ -206,6 +272,21 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
     };
   }, [subject]);
 
+  const active = savedSets.find((x) => x.id === activeId) || null;
+
+  // Every change to a set is written straight to LocalStorage, so the student can leave and come back.
+  const updateSets = useCallback((updater) => {
+    setSavedSets((prev) => {
+      const next = updater(prev);
+      saveSets(next);
+      return next;
+    });
+  }, []);
+
+  function updateActive(patch) {
+    updateSets((prev) => prev.map((x) => (x.id === activeId ? { ...x, ...patch(x) } : x)));
+  }
+
   function handleSubjectChange(next) {
     setLoadingMeta(true);
     setError("");
@@ -215,7 +296,7 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
     setSubject(next);
   }
 
-  const startSet = useCallback(async () => {
+  async function startSet() {
     setLoadingSet(true);
     setError("");
     try {
@@ -223,20 +304,31 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
         subject,
         topicId: mode === "topic" ? topicId : undefined,
         year: mode === "year" ? Number(year) : undefined,
-        limit: 5,
+        limit: 3,
       });
-      setMarks({});
-      setQuestions(list);
-      if (list.length === 0) setError("No questions found for that choice.");
+      if (list.length === 0) {
+        setError("No questions found for that choice.");
+        return;
+      }
+      const topicName = meta?.topics.find((t) => t.id === topicId)?.name;
+      const label = mode === "topic" ? topicName || "Topic practice" : `WASSCE ${year} full paper`;
+      const id = `${Date.now()}`;
+      const entry = { id, subject, label, createdAt: new Date().toISOString(), questions: list, solutions: {}, marks: {} };
+      updateSets((prev) => [entry, ...prev]);
+      setActiveId(id);
     } catch (err) {
       setError(describeError(err));
     } finally {
       setLoadingSet(false);
     }
-  }, [subject, mode, topicId, year]);
+  }
+
+  function handleSolution(questionId, solution) {
+    updateActive((x) => ({ solutions: { ...x.solutions, [questionId]: solution } }));
+  }
 
   async function handleMark(questionId, gotIt) {
-    setMarks((prev) => ({ ...prev, [questionId]: gotIt }));
+    updateActive((x) => ({ marks: { ...x.marks, [questionId]: gotIt } }));
     try {
       await recordPaper2SelfMark(questionId, gotIt);
     } catch {
@@ -244,9 +336,14 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
     }
   }
 
-  const answered = Object.keys(marks).length;
-  const gotCount = Object.values(marks).filter(Boolean).length;
-  const inSet = questions && questions.length > 0;
+  function deleteSet(id) {
+    updateSets((prev) => prev.filter((x) => x.id !== id));
+    if (id === activeId) setActiveId(null);
+  }
+
+  const groups = active ? groupParts(active.questions) : [];
+  const marked = active ? Object.keys(active.marks).length : 0;
+  const gotCount = active ? Object.values(active.marks).filter(Boolean).length : 0;
 
   return (
     <div className="p2-page">
@@ -257,89 +354,131 @@ export default function Paper2Page({ initialSubject = "Core Mathematics", onExit
         <h1>Paper 2 Practice</h1>
       </header>
 
-      {!inSet && (
-        <section className="p2-setup">
-          <p className="p2-intro">
-            Choose a set of past WASSCE theory questions. Answer them on paper, then reveal a worked solution for each
-            one and compare it with your own working.
-          </p>
+      {!active && (
+        <>
+          <section className="p2-setup">
+            <p className="p2-intro">
+              Choose a set of past WASSCE theory questions. Answer them on paper, then reveal a worked solution for each
+              part and compare it with your own working. Your sets are saved on this device, so you can leave and come
+              back to any of them.
+            </p>
 
-          <div className="p2-field">
-            <label htmlFor="p2-subject">Subject</label>
-            <select id="p2-subject" className="p2-select" value={subject} onChange={(e) => handleSubjectChange(e.target.value)}>
-              {ALL_SUBJECTS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="p2-field">
-            <label>Practise by</label>
-            <div className="p2-toggle">
-              <button type="button" className={mode === "topic" ? "p2-toggle-on" : ""} onClick={() => setMode("topic")}>
-                Topic (5 random questions)
-              </button>
-              <button type="button" className={mode === "year" ? "p2-toggle-on" : ""} onClick={() => setMode("year")}>
-                Full past paper
-              </button>
-            </div>
-          </div>
-
-          {loadingMeta && <p className="p2-hint">Loading…</p>}
-
-          {meta && mode === "topic" && (
             <div className="p2-field">
-              <label htmlFor="p2-topic">Topic</label>
-              <select id="p2-topic" className="p2-select" value={topicId} onChange={(e) => setTopicId(e.target.value)}>
-                {meta.topics.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({t.count})
+              <label htmlFor="p2-subject">Subject</label>
+              <select id="p2-subject" className="p2-select" value={subject} onChange={(e) => handleSubjectChange(e.target.value)}>
+                {ALL_SUBJECTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
                   </option>
                 ))}
               </select>
             </div>
-          )}
 
-          {meta && mode === "year" && (
             <div className="p2-field">
-              <label htmlFor="p2-year">Year</label>
-              <select id="p2-year" className="p2-select" value={year} onChange={(e) => setYear(e.target.value)}>
-                {meta.years.map((y) => (
-                  <option key={y} value={y}>
-                    WASSCE {y}
-                  </option>
-                ))}
-              </select>
+              <label>Practise by</label>
+              <div className="p2-toggle">
+                <button type="button" className={mode === "topic" ? "p2-toggle-on" : ""} onClick={() => setMode("topic")}>
+                  Topic (3 random questions)
+                </button>
+                <button type="button" className={mode === "year" ? "p2-toggle-on" : ""} onClick={() => setMode("year")}>
+                  Full past paper
+                </button>
+              </div>
             </div>
+
+            {loadingMeta && <p className="p2-hint">Loading…</p>}
+
+            {meta && mode === "topic" && (
+              <div className="p2-field">
+                <label htmlFor="p2-topic">Topic</label>
+                <select id="p2-topic" className="p2-select" value={topicId} onChange={(e) => setTopicId(e.target.value)}>
+                  {meta.topics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.count} {t.count === 1 ? "part" : "parts"})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {meta && mode === "year" && (
+              <div className="p2-field">
+                <label htmlFor="p2-year">Year</label>
+                <select id="p2-year" className="p2-select" value={year} onChange={(e) => setYear(e.target.value)}>
+                  {meta.years.map((y) => (
+                    <option key={y} value={y}>
+                      WASSCE {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {error && <div className="p2-error" role="alert">{error}</div>}
+
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={startSet}
+              disabled={loadingSet || loadingMeta || !meta || (mode === "topic" ? !topicId : !year)}
+            >
+              {loadingSet ? "Loading questions…" : "Start new set"}
+            </button>
+          </section>
+
+          {savedSets.length > 0 && (
+            <section className="p2-setup">
+              <h2 className="p2-recent-title">Your recent sets</h2>
+              {savedSets.map((x) => {
+                const n = groupParts(x.questions).length;
+                const done = Object.keys(x.marks || {}).length;
+                return (
+                  <div key={x.id} className="p2-recent">
+                    <div className="p2-recent-info">
+                      <div className="p2-recent-name">
+                        {x.subject} · {x.label}
+                      </div>
+                      <div className="p2-recent-meta">
+                        {formatWhen(x.createdAt)} · {n} question{n === 1 ? "" : "s"} · {Object.keys(x.solutions || {}).length} solution
+                        {Object.keys(x.solutions || {}).length === 1 ? "" : "s"} viewed · {done} self-marked
+                      </div>
+                    </div>
+                    <div className="p2-recent-actions">
+                      <button type="button" className="btn-primary" onClick={() => setActiveId(x.id)}>
+                        Open
+                      </button>
+                      <button type="button" className="btn-ghost" onClick={() => deleteSet(x.id)} aria-label="Delete this set">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
           )}
-
-          {error && <div className="p2-error" role="alert">{error}</div>}
-
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={startSet}
-            disabled={loadingSet || loadingMeta || !meta || (mode === "topic" ? !topicId : !year)}
-          >
-            {loadingSet ? "Loading questions…" : "Start practice"}
-          </button>
-        </section>
+        </>
       )}
 
-      {inSet && (
+      {active && (
         <section className="p2-set">
           <div className="p2-set-bar">
             <span>
-              {questions.length} question{questions.length === 1 ? "" : "s"} · self-marked {answered}, got {gotCount}
+              {active.subject} · {active.label} · self-marked {marked}, got {gotCount}
             </span>
-            <button type="button" className="btn-ghost" onClick={() => setQuestions(null)}>
-              New set
+            <button type="button" className="btn-ghost" onClick={() => setActiveId(null)}>
+              ← All sets
             </button>
           </div>
-          {questions.map((q, i) => (
-            <QuestionCard key={q.id} q={q} index={i} mark={marks[q.id]} onMark={handleMark} />
+          {groups.map((parts, i) => (
+            <QuestionCard
+              key={`${parts[0].year}-${parts[0].question_number}`}
+              number={i + 1}
+              parts={parts}
+              solutions={active.solutions}
+              marks={active.marks}
+              onSolution={handleSolution}
+              onMark={handleMark}
+            />
           ))}
         </section>
       )}
