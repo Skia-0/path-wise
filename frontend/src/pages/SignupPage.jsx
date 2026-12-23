@@ -63,6 +63,7 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
   const [subjects, setSubjects] = useState([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const checks = useMemo(() => passwordChecks(password), [password]);
   const strength = getStrength(password, checks);
@@ -90,6 +91,10 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
     });
     if (problem) {
       setError(problem);
+      return;
+    }
+    if (!consent) {
+      setError("Please tick the box to confirm you agree to take part.");
       return;
     }
 
@@ -238,6 +243,19 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
               })}
             </div>
           </fieldset>
+
+          <label className="consent-row">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>
+              I agree to take part in this study. My answers and survey
+              responses will be used anonymously for research, I can stop at
+              any time, and no real names are published.
+            </span>
+          </label>
 
           {error && (
             <p key={error} role="alert" className="alert-error">
