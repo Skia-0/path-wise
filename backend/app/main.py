@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -23,8 +24,11 @@ origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://path-wise.vercel.app",
-    "https://*.vercel.app",
 ]
+# Add your real deployed front-end address(es) here without editing code, e.g.
+# FRONTEND_ORIGINS=https://my-pathwise.vercel.app,https://www.example.com
+# (Starlette does not expand wildcards like https://*.vercel.app, so list exact origins.)
+origins += [o.strip().rstrip("/") for o in os.getenv("FRONTEND_ORIGINS", "").split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
