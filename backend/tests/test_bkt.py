@@ -12,9 +12,9 @@ def test_bkt_correct_answer_increases_mastery():
     p_updated = update_bkt(p_mastery=p_initial, is_correct=True)
 
     assert p_updated > p_initial
-    # With defaults: P(L_obs) = (0.2*0.9)/(0.2*0.9 + 0.8*0.2) = 0.18 / 0.34 = 0.5294
-    # P(L_next) = 0.5294 + (1-0.5294)*0.15 = 0.6000
-    assert pytest.approx(p_updated, 0.01) == 0.6000
+    # With defaults: P(L_obs) = (0.2*0.9)/(0.2*0.9 + 0.8*0.25) = 0.18 / 0.38 = 0.4737
+    # P(L_next) = 0.4737 + (1-0.4737)*0.15 = 0.5526
+    assert pytest.approx(p_updated, 0.001) == 0.5526
 
 
 def test_bkt_incorrect_answer_decreases_mastery():

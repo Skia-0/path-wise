@@ -7,13 +7,14 @@ updated probabilistically after every question answer.
 Parameters:
 - P(L0): Initial probability of mastery (default = 0.20)
 - P(T) : Probability of transition / learning per step (default = 0.15)
-- P(G) : Probability of guessing correctly when unmastered (default = 0.20)
+- P(G) : Probability of guessing correctly when unmastered (default = 0.25,
+         the chance level for a four-option A-D question)
 - P(S) : Probability of slipping / error when mastered (default = 0.10)
 """
 
 DEFAULT_P_INIT = 0.20
 DEFAULT_P_TRANSIT = 0.15
-DEFAULT_P_GUESS = 0.20
+DEFAULT_P_GUESS = 0.25
 DEFAULT_P_SLIP = 0.10
 
 
