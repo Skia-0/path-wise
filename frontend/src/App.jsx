@@ -12,6 +12,7 @@ import DashboardPage from "./pages/DashboardPage";
 import DiagnosticPage from "./pages/DiagnosticPage";
 import PracticePage from "./pages/PracticePage";
 import NotesPage from "./pages/NotesPage";
+import Paper2Page from "./pages/Paper2Page";
 
 export default function App() {
   const [signedIn, setSignedIn] = useState(() => Boolean(getToken()));
@@ -68,6 +69,10 @@ export default function App() {
     setRoute({ name: "notes", subject });
   }, []);
 
+  const handleOpenPaper2 = useCallback((subject = "Core Mathematics") => {
+    setRoute({ name: "paper2", subject });
+  }, []);
+
   const handleExitToDashboard = useCallback(() => {
     setRoute({ name: "dashboard" });
   }, []);
@@ -112,6 +117,12 @@ export default function App() {
           initialSubject={route.subject}
           onExit={handleExitToDashboard}
         />
+      ) : route.name === "paper2" ? (
+        <Paper2Page
+          key={`paper2-${route.subject}`}
+          initialSubject={route.subject}
+          onExit={handleExitToDashboard}
+        />
       ) : (
         <div>
           <nav className="top-nav-bar">
@@ -121,6 +132,13 @@ export default function App() {
               onClick={() => handleOpenNotes()}
             >
               📖 Study Notes
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => handleOpenPaper2()}
+            >
+              📝 Paper 2 Practice
             </button>
             <button
               type="button"
