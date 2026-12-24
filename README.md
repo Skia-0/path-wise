@@ -27,8 +27,8 @@ Bayesian Knowledge Tracing (BKT) to estimate mastery for each topic.
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+python -m venv path
+# Windows: path\Scripts\activate    macOS/Linux: source path/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # then fill in the values
 uvicorn app.main:app --reload

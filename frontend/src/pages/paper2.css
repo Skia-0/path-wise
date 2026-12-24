@@ -1,4 +1,4 @@
-.p2-page { position: relative; z-index: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 20px 56px; display: flex; flex-direction: column; gap: 18px; color: var(--text); }
+.p2-page { position: relative; z-index: 1; box-sizing: border-box; width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 20px 56px; display: flex; flex-direction: column; gap: 18px; color: var(--text); }
 .p2-header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .p2-header h1 { font-size: 22px; margin: 0; }
 .p2-setup, .p2-card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }

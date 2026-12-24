@@ -13,8 +13,9 @@ import DiagnosticPage from "./pages/DiagnosticPage";
 import PracticePage from "./pages/PracticePage";
 import NotesPage from "./pages/NotesPage";
 import Paper2Page from "./pages/Paper2Page";
+import { ConfirmProvider } from "./components/ConfirmDialog";
 
-export default function App() {
+function AppContent() {
   const [signedIn, setSignedIn] = useState(() => Boolean(getToken()));
   const [authView, setAuthView] = useState("login");
   const [route, setRoute] = useState({ name: "dashboard" });
@@ -140,13 +141,6 @@ export default function App() {
             >
               📝 Paper 2 Practice
             </button>
-            <button
-              type="button"
-              className="btn-ghost text-muted"
-              onClick={handleSignOut}
-            >
-              Sign Out
-            </button>
           </nav>
           <DashboardPage
             onSignOut={handleSignOut}
@@ -156,5 +150,13 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ConfirmProvider>
+      <AppContent />
+    </ConfirmProvider>
   );
 }
