@@ -1,11 +1,12 @@
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.models.paper2 import Paper2Meta, Paper2Question, Paper2SelfMark, Paper2Solution
 from app.services.auth_service import get_current_user
 from app.services.evaluation_service import log_app_event
 from app.services import paper2_service
+from app.utils.rate_limiter import limiter
 
 router = APIRouter(prefix="/api/v1/paper2", tags=["Paper 2 Practice"])
 
@@ -53,7 +54,8 @@ def paper2_questions(
 
 
 @router.get("/solution/{question_id}", response_model=Paper2Solution)
-def paper2_solution(question_id: str, current_user: Any = Depends(get_current_user)):
+@limiter.limit("20/minute")
+def paper2_solution(request: Request, question_id: str, current_user: Any = Depends(get_current_user)):
     try:
         solution = paper2_service.get_solution(question_id)
     except Exception as e:

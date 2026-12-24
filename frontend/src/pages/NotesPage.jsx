@@ -186,6 +186,7 @@ export default function NotesPage({ initialSubject = "Core Mathematics", onExit 
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     loadTopics(subject);
   }, [subject, loadTopics]);
 

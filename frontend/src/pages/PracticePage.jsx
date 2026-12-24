@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api/client";
+import { useConfirm } from "../components/confirm-context";
 import { startPractice, autosavePracticeAnswer, submitPractice } from "../api/practice";
 import SusModal from "../components/SusModal";
 import "./diagnostic.css";
@@ -114,6 +115,7 @@ function ScoreRing({ score }) {
 }
 
 export default function PracticePage({ subject, onExit }) {
+  const confirm = useConfirm();
   const [phase, setPhase] = useState("loading"); // loading | active | submitting | results | error
   const [session, setSession] = useState(null);
   const [index, setIndex] = useState(0);
@@ -182,6 +184,7 @@ export default function PracticePage({ subject, onExit }) {
   }, [subject]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
 
@@ -211,13 +214,14 @@ export default function PracticePage({ subject, onExit }) {
   };
 
   const submit = async () => {
-    if (
-      unansweredCount > 0 &&
-      !window.confirm(
-        `${unansweredCount} question(s) are unanswered and will count as wrong. Submit anyway?`
-      )
-    ) {
-      return;
+    if (unansweredCount > 0) {
+      const ok = await confirm({
+        title: "Submit with unanswered questions?",
+        message: `${unansweredCount} question${unansweredCount === 1 ? " is" : "s are"} unanswered and will count as wrong.`,
+        confirmLabel: "Submit anyway",
+        cancelLabel: "Keep working",
+      });
+      if (!ok) return;
     }
 
     const payload = questions

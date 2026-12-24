@@ -140,6 +140,7 @@ body {
 .top-nav-bar {
   padding: 12px 20px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
   max-width: 1200px;
@@ -168,5 +169,19 @@ body {
   .server-waking-banner {
     font-size: 12px;
     padding: 8px 10px;
+  }
+}
+
+/* Phones: the top navigation wraps and its buttons share the row. */
+@media (max-width: 480px) {
+  .top-nav-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .top-nav-bar > button {
+    flex: 1 1 140px;
+    min-width: 0;
+    white-space: normal;
   }
 }

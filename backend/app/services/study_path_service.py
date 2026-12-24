@@ -1,7 +1,32 @@
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
 from app.db.supabase_client import supabase_admin
 from app.services.bkt_engine import update_bkt, DEFAULT_P_INIT
 from app.utils.logger import logger
+
+_EARLIEST = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _answer_time(answer: Dict[str, Any]) -> datetime:
+    """Parses answered_at. Missing or unreadable timestamps sort first."""
+    raw = answer.get("answered_at")
+    if not raw:
+        return _EARLIEST
+    try:
+        dt = datetime.fromisoformat(str(raw).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return _EARLIEST
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def graded_answers_in_order(answers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    BKT depends on the order of answers, so sort them by when they were answered.
+    Only graded answers count. Autosaved answers (is_correct is None) are not graded yet,
+    and treating them as wrong would lower mastery.
+    """
+    graded = [a for a in answers if a.get("is_correct") is not None]
+    return sorted(graded, key=_answer_time)
 
 
 def _get_topic_info(q: Dict[str, Any]) -> Tuple[str, str]:
@@ -41,12 +66,12 @@ def get_study_path(user_id: str, subject: str) -> Dict[str, Any]:
         # Query attempt answers without referencing missing created_at column
         answers_res = (
             supabase_admin.table("attempt_answers")
-            .select("question_id, is_correct")
+            .select("question_id, is_correct, answered_at")
             .eq("user_id", user_id)
             .in_("question_id", q_ids)
             .execute()
         )
-        answers = answers_res.data or []
+        answers = graded_answers_in_order(answers_res.data or [])
 
         stats: Dict[str, Dict[str, Any]] = {}
 
@@ -61,7 +86,7 @@ def get_study_path(user_id: str, subject: str) -> Dict[str, Any]:
                     "total": 0,
                 }
 
-        # Sequential BKT update per answer event
+        # Sequential BKT update per graded answer, in the order the answers were given
         for ans in answers:
             q_id = str(ans.get("question_id"))
             q = q_map.get(q_id)

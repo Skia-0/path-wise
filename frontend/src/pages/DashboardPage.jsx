@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import SusModal from "../components/SusModal";
+import { useConfirm } from "../components/confirm-context";
 import "./dashboard.css";
 import "./add-subject.css";
 import "./subject-manage.css";
@@ -239,6 +240,7 @@ function AddSubjectPanel({ missingSubjects, onAdded }) {
 }
 
 export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPractice }) {
+  const confirm = useConfirm();
   const [me, setMe] = useState(null);
   const [subjects, setSubjects] = useState(null);
   const [error, setError] = useState("");
@@ -293,14 +295,17 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
 
   async function handleRemove(subjectName) {
-    const confirmed = window.confirm(
-      `Remove ${subjectName} from your dashboard?\n\n` +
-        `Your progress is kept. You can add it back at any time from "Add a subject".`
-    );
+    const confirmed = await confirm({
+      title: `Remove ${subjectName}?`,
+      message: `${subjectName} will be hidden from your dashboard. Your progress is kept, and you can add it back at any time from "Add a subject".`,
+      confirmLabel: "Remove subject",
+      danger: true,
+    });
     if (!confirmed) return;
 
     setActionError("");
@@ -328,19 +333,9 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
         <h1 className="dash-greeting">
           Hi, <span>{me ? firstName(me) : "there"}</span>
         </h1>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <button
-            type="button"
-            className="btn-ghost"
-            style={{ fontSize: "13px", padding: "6px 12px" }}
-            onClick={() => setShowSusModal(true)}
-          >
-            {susStatus?.completed ? "Usability Survey (Done)" : "Evaluate App Usability"}
-          </button>
-          <button type="button" className="btn-signout" onClick={onSignOut}>
-            Sign out
-          </button>
-        </div>
+        <button type="button" className="btn-signout" onClick={onSignOut}>
+          Sign out
+        </button>
       </header>
 
       {/* Usability Evaluation Invitation Banner if not completed */}
