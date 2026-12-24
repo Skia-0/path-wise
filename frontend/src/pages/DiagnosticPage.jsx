@@ -144,6 +144,7 @@ export default function DiagnosticPage({ subject, onExit }) {
   }, [subject]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
 

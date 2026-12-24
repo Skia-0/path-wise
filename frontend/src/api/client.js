@@ -65,10 +65,9 @@ export async function apiRequest(path, { method = "GET", body, auth = true } = {
     }
   }
 
-  let wakingTimer = null;
   let isSlow = false;
 
-  wakingTimer = setTimeout(() => {
+  const wakingTimer = setTimeout(() => {
     isSlow = true;
     activeSlowRequests++;
     window.dispatchEvent(new Event(SERVER_WAKING_EVENT));

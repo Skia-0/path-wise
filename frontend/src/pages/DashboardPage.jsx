@@ -293,6 +293,7 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
 
