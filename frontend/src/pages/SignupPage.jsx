@@ -41,9 +41,10 @@ function getStrength(password, checks) {
   return password.length >= 12 ? "strong" : "medium";
 }
 
-function validate({ name, email, password, subjects }) {
+function validate({ name, email, phone, password, subjects }) {
   if (!name) return "Enter your full name.";
   if (!EMAIL_PATTERN.test(email)) return "Enter a valid email address.";
+  if (!/^\d{10}$/.test(phone)) return "Enter a 10-digit phone number.";
   if (subjects.length === 0) return "Choose at least one subject.";
   if (!password) return "Create a password.";
   const checks = passwordChecks(password);
@@ -58,6 +59,7 @@ function validate({ name, email, password, subjects }) {
 function SignupPage({ onSignupSuccess, onGoToLogin }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -83,9 +85,11 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
 
     const cleanName = fullName.trim();
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.replace(/[\s-]/g, "");
     const problem = validate({
       name: cleanName,
       email: cleanEmail,
+      phone: cleanPhone,
       password,
       subjects,
     });
@@ -107,6 +111,7 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
           email: cleanEmail,
           password,
           full_name: cleanName,
+          phone: cleanPhone,
           subjects,
         },
         { auth: false }
@@ -159,6 +164,23 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor="phone">
+              Phone number
+            </label>
+            <input
+              id="phone"
+              className="input"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={13}
+              placeholder="e.g. 0241234567"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
             />
           </div>
 

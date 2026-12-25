@@ -18,6 +18,7 @@ class UserRegisterRequest(BaseModel):
     email: EmailStr
     password: str
     full_name: str
+    phone: str = Field(..., description="Ghanaian mobile number: exactly 10 digits")
     subjects: List[str] = Field(
         ...,
         min_length=1,
@@ -28,6 +29,13 @@ class UserRegisterRequest(BaseModel):
     @field_validator('email')
     def normalize_email(cls, v: str) -> str:
         return v.strip().lower()
+
+    @field_validator('phone')
+    def validate_phone(cls, v: str) -> str:
+        digits = re.sub(r"[\s-]", "", v or "")
+        if not re.fullmatch(r"\d{10}", digits):
+            raise ValueError("Phone number must be exactly 10 digits")
+        return digits
 
     @field_validator('password')
     def validate_password(cls, v: str) -> str:
