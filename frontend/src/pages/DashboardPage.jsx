@@ -9,6 +9,8 @@ import "./subject-manage.css";
 const ALL_SUBJECTS = ["Core Mathematics", "Elective Physics"];
 
 function firstName(me) {
+  const first = (me?.first_name || "").trim();
+  if (first) return first;
   const name = (me?.full_name || "").trim();
   if (name) return name.split(/\s+/)[0];
   return (me?.email || "there").split("@")[0];

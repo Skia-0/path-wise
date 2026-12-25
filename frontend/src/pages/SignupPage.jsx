@@ -42,11 +42,12 @@ function getStrength(password, checks) {
   return password.length >= 12 ? "strong" : "medium";
 }
 
-function validate({ name, email, phone, password, subjects }) {
-  if (!name) return "Enter your full name.";
+function validate({ firstName, surname, email, phone, password, subjects }) {
+  if (!firstName) return "Enter your first name.";
+  if (!surname) return "Enter your surname.";
   if (!EMAIL_PATTERN.test(email)) return "Enter a valid email address.";
   if (!GMAIL_PATTERN.test(email)) return "Sign up with a Gmail address ending in @gmail.com.";
-  if (!/^\d{10}$/.test(phone)) return "Enter a 10-digit phone number.";
+  if (phone && !/^\d{10}$/.test(phone)) return "Enter a 10-digit phone number, or leave it blank.";
   if (subjects.length === 0) return "Choose at least one subject.";
   if (!password) return "Create a password.";
   const checks = passwordChecks(password);
@@ -59,7 +60,8 @@ function validate({ name, email, phone, password, subjects }) {
 }
 
 function SignupPage({ onSignupSuccess, onGoToLogin }) {
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [surname, setSurname] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -85,11 +87,13 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const cleanName = fullName.trim();
+    const cleanFirst = firstName.trim();
+    const cleanSurname = surname.trim();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = phone.replace(/[\s-]/g, "");
     const problem = validate({
-      name: cleanName,
+      firstName: cleanFirst,
+      surname: cleanSurname,
       email: cleanEmail,
       phone: cleanPhone,
       password,
@@ -112,8 +116,9 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
         {
           email: cleanEmail,
           password,
-          full_name: cleanName,
-          phone: cleanPhone,
+          first_name: cleanFirst,
+          surname: cleanSurname,
+          ...(cleanPhone ? { phone: cleanPhone } : {}),
           subjects,
         },
         { auth: false }
@@ -142,16 +147,30 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label className="field-label" htmlFor="full-name">
-              Full name
+            <label className="field-label" htmlFor="first-name">
+              First name
             </label>
             <input
-              id="full-name"
+              id="first-name"
               className="input"
               type="text"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor="surname">
+              Surname
+            </label>
+            <input
+              id="surname"
+              className="input"
+              type="text"
+              autoComplete="family-name"
+              value={surname}
+              onChange={(e) => setSurname(e.target.value)}
             />
           </div>
 
@@ -180,7 +199,7 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
               inputMode="numeric"
               autoComplete="tel-national"
               maxLength={13}
-              placeholder="e.g. 0241234567"
+              placeholder="Optional, e.g. 0241234567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />

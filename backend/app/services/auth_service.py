@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 import httpx
 from jose import jwt, JWTError
@@ -24,7 +25,7 @@ security = HTTPBearer()
 DEFAULT_TIER = "Beginner"
 
 
-def create_access_token(user_id: str, email: str) -> str:
+def create_access_token(user_id: str, email: str, first_name: Optional[str] = None) -> str:
     expires_delta = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     expire = datetime.now(timezone.utc) + expires_delta
     payload = {
@@ -33,6 +34,8 @@ def create_access_token(user_id: str, email: str) -> str:
         "exp": expire,
         "iat": datetime.now(timezone.utc)
     }
+    if first_name:
+        payload["first_name"] = first_name
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
@@ -66,7 +69,12 @@ def register_user(payload: UserRegisterRequest) -> TokenResponse:
             "email": payload.email,
             "password": payload.password,
             "email_confirm": True,
-            "user_metadata": {"full_name": payload.full_name, "phone": payload.phone}
+            "user_metadata": {
+                "first_name": payload.first_name,
+                "surname": payload.surname,
+                "full_name": payload.full_name,
+                **({"phone": payload.phone} if payload.phone else {}),
+            }
         })
         user_id = auth_res.user.id
     except Exception as e:
@@ -93,7 +101,7 @@ def register_user(payload: UserRegisterRequest) -> TokenResponse:
             detail="Could not set up your subjects. Please try signing up again."
         )
 
-    token = create_access_token(user_id=user_id, email=payload.email)
+    token = create_access_token(user_id=user_id, email=payload.email, first_name=payload.first_name)
     logger.info(f"Registered user {payload.email} ({user_id}) with subjects: {', '.join(payload.subjects)}")
     return TokenResponse(access_token=token, user_id=user_id, email=payload.email)
 
@@ -159,7 +167,8 @@ def login_user(payload: UserLoginRequest) -> TokenResponse:
             )
 
         user_id = auth_res.user.id
-        token = create_access_token(user_id=user_id, email=payload.email)
+        meta = getattr(auth_res.user, "user_metadata", None) or {}
+        token = create_access_token(user_id=user_id, email=payload.email, first_name=meta.get("first_name"))
         logger.info(f"User logged in successfully: {payload.email}")
         return TokenResponse(access_token=token, user_id=user_id, email=payload.email)
 
@@ -199,10 +208,13 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
     except JWTError:
         raise credentials_exception
 
-    # Fast local profile response built from verified JWT payload
+    # Fast local profile response built from verified JWT payload.
+    # Tokens issued before the name split have no first_name claim; fall back to the email.
+    first_name = payload.get("first_name") or email.split("@")[0].capitalize()
     return UserProfileResponse(
         id=user_id,
         email=email,
-        full_name=email.split("@")[0].capitalize(),
+        first_name=first_name,
+        full_name=first_name,
         created_at=datetime.now(timezone.utc).isoformat()
     )
