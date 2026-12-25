@@ -30,6 +30,14 @@ class UserRegisterRequest(BaseModel):
     def normalize_email(cls, v: str) -> str:
         return v.strip().lower()
 
+    @field_validator('email')
+    def require_gmail(cls, v: str) -> str:
+        # Gmail local parts are 6 to 30 characters: letters, digits and dots,
+        # not starting or ending with a dot.
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9.]{4,28}[a-z0-9])@gmail\.com", v):
+            raise ValueError("Sign up with a Gmail address ending in @gmail.com")
+        return v
+
     @field_validator('phone')
     def validate_phone(cls, v: str) -> str:
         digits = re.sub(r"[\s-]", "", v or "")

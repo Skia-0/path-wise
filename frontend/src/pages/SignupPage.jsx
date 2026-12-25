@@ -3,6 +3,7 @@ import { api, setToken, ApiError } from "../api/client";
 import "./auth.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GMAIL_PATTERN = /^[a-z0-9](?:[a-z0-9.]{4,28}[a-z0-9])@gmail\.com$/;
 const MAX_PASSWORD_BYTES = 72;
 const encoder = new TextEncoder();
 
@@ -44,6 +45,7 @@ function getStrength(password, checks) {
 function validate({ name, email, phone, password, subjects }) {
   if (!name) return "Enter your full name.";
   if (!EMAIL_PATTERN.test(email)) return "Enter a valid email address.";
+  if (!GMAIL_PATTERN.test(email)) return "Sign up with a Gmail address ending in @gmail.com.";
   if (!/^\d{10}$/.test(phone)) return "Enter a 10-digit phone number.";
   if (subjects.length === 0) return "Choose at least one subject.";
   if (!password) return "Create a password.";
