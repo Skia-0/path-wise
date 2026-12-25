@@ -66,7 +66,7 @@ def register_user(payload: UserRegisterRequest) -> TokenResponse:
             "email": payload.email,
             "password": payload.password,
             "email_confirm": True,
-            "user_metadata": {"full_name": payload.full_name}
+            "user_metadata": {"full_name": payload.full_name, "phone": payload.phone}
         })
         user_id = auth_res.user.id
     except Exception as e:
