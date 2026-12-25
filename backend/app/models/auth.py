@@ -1,7 +1,7 @@
 import re
 from typing import List, Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 # The only subjects a student can choose. Must match the names in the questions table.
 ALLOWED_SUBJECTS = ("Core Mathematics", "Elective Physics")
@@ -14,17 +14,45 @@ def _check_subject(value: str) -> str:
     return cleaned
 
 
+NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z' \-]{0,39}")
+
+
 class UserRegisterRequest(BaseModel):
     email: EmailStr
     password: str
-    full_name: str
-    phone: str = Field(..., description="Ghanaian mobile number: exactly 10 digits")
+    first_name: str = ""
+    surname: str = ""
+    # Legacy field: older clients send one name. It is split into first name and surname.
+    full_name: Optional[str] = None
+    phone: Optional[str] = Field(None, description="Optional Ghanaian mobile number: 10 digits if given")
     subjects: List[str] = Field(
         ...,
         min_length=1,
         max_length=2,
         description="One or both of: Core Mathematics, Elective Physics",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def split_legacy_name(cls, data):
+        if isinstance(data, dict) and not data.get("first_name") and data.get("full_name"):
+            parts = str(data["full_name"]).split()
+            data = {**data, "first_name": parts[0] if parts else "", "surname": " ".join(parts[1:])}
+        return data
+
+    @model_validator(mode="after")
+    def check_names(self):
+        first = (self.first_name or "").strip()
+        surname = (self.surname or "").strip()
+        if not first or not surname:
+            raise ValueError("Enter your first name and surname")
+        for label, value in (("First name", first), ("Surname", surname)):
+            if not NAME_PATTERN.fullmatch(value):
+                raise ValueError(f"{label} may contain only letters, spaces, hyphens and apostrophes")
+        self.first_name = first
+        self.surname = surname
+        self.full_name = f"{first} {surname}"
+        return self
 
     @field_validator('email')
     def normalize_email(cls, v: str) -> str:
@@ -39,8 +67,10 @@ class UserRegisterRequest(BaseModel):
         return v
 
     @field_validator('phone')
-    def validate_phone(cls, v: str) -> str:
-        digits = re.sub(r"[\s-]", "", v or "")
+    def validate_phone(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
+        digits = re.sub(r"[\s-]", "", v)
         if not re.fullmatch(r"\d{10}", digits):
             raise ValueError("Phone number must be exactly 10 digits")
         return digits
@@ -104,5 +134,6 @@ class TokenResponse(BaseModel):
 class UserProfileResponse(BaseModel):
     id: str
     email: str
+    first_name: Optional[str] = None
     full_name: Optional[str] = None
     created_at: str
