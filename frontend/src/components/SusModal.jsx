@@ -9,7 +9,7 @@ const SUS_QUESTIONS = [
   "I think that I would need the support of a technical person to be able to use Path-Wise.",
   "I found the various functions in Path-Wise were well integrated.",
   "I thought there was too much inconsistency in Path-Wise.",
-  "I would imagine that most Ghanaian SHS students would learn to use Path-Wise very quickly.",
+  "I would imagine that most students preparing for the WASSCE would learn to use Path-Wise very quickly.",
   "I found Path-Wise very cumbersome to use.",
   "I felt very confident using Path-Wise.",
   "I needed to learn a lot of things before I could get going with Path-Wise.",
