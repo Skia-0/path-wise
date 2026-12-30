@@ -250,11 +250,11 @@ INSERT INTO questions (
 ),
 (
     'Core Mathematics', 2023, 1, 27, 'CM-03',
-    'A woman bought a washing machine for $18,000.00. If the exchange rate is $0.045 to ₦1.00, find in ₦, the cost of the machine.',
+    'A woman bought a washing machine for $450.00. If the exchange rate is $0.09 to GH₵1.00, find, in GH₵, the cost of the machine.',
     FALSE, NULL,
-    '₦ 400,000.00', '₦ 600,000.00', '₦ 250,000.00', '₦ 300,000.00',
+    'GH₵5,000.00', 'GH₵7,500.00', 'GH₵3,125.00', 'GH₵3,750.00',
     'A',
-    'Cost in ₦ = 18,000 / 0.045 = ₦ 400,000.00.',
+    'Cost in GH₵ = 450 / 0.09 = GH₵5,000.00.',
     'easy', FALSE
 ),
 (

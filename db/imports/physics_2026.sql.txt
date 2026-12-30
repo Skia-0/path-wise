@@ -1,0 +1,203 @@
+-- WASSCE 2026 (School Candidates) - ELECTIVE PHYSICS
+-- Transcribed from the scanned WAEC paper. The paper has no answer key:
+-- correct_option, explanation and model_answer were worked out separately.
+-- Paper 1: all 50 questions.
+-- Paper 2: marks are as printed.
+
+BEGIN;
+
+INSERT INTO questions (
+    subject, year, paper, question_number, topic_id, question_text,
+    has_diagram, diagram_url, option_a, option_b, option_c, option_d,
+    correct_option, explanation, difficulty, needs_review
+) VALUES
+('Elective Physics', 2026, 1, 1, 'PH-09', 'The major limitation to Rutherfords model of the atom is that he could not explain why the atom', FALSE, NULL, 'occupies a small volume though charged.', 'has its electrons surrounding the nucleus.', 'only emits light of specific frequency.', 'has its entire mass concentrated at the centre.', 'C', 'Rutherfords model could not account for line spectra, that is, why atoms emit light only at certain frequencies. Bohr later explained this with fixed energy levels.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 2, 'PH-06', 'The S.I. unit for measuring the hotness of a body is', FALSE, NULL, 'celsius.', 'degrees.', 'kelvin.', 'fahrenheit.', 'C', 'Temperature is a measure of hotness, and its S.I. unit is the kelvin.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 3, 'PH-07', 'Kirchhoffs junction rule is a direct application of the principle of conservation of', FALSE, NULL, 'energy.', 'electromotive force.', 'charges.', 'current.', 'C', 'Charge cannot build up at a junction, so the total current entering equals the total current leaving.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 4, 'PH-09', 'Which atomic model introduced the idea of electrons orbiting the nucleus in fixed energy levels?', FALSE, NULL, 'Bohr model', 'Dalton model', 'Thomson model', 'Rutherford model', 'A', 'Bohr proposed that electrons move in certain allowed orbits, each with a fixed energy.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 5, 'PH-02', '"A body continues to sink in a fluid until it displaces its own weight of the fluid." This is a statement of the principle of', FALSE, NULL, 'Archimedes.', 'Density.', 'Flotation.', 'Upthrust.', 'C', 'A floating body displaces its own weight of the fluid. This is the principle of flotation.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 6, 'PH-04', 'Under a constant tension, a plucked wire produces a note of 300 Hz when the length is 2 m. At what length is the frequency 400 Hz?', FALSE, NULL, '1.3 m', '1.5 m', '2.7 m', '3.0 m', 'B', 'At constant tension f × L is constant: 300 × 2 = 400 × L, so L = 1.5 m.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 7, 'PH-05', 'A light ray passes from air into a medium at an angle of 30°. The angle of refraction in the medium is 20°. Calculate the refractive index of the medium.', FALSE, NULL, '1.15', '1.46', '1.52', '1.74', 'B', 'n = sin 30° ÷ sin 20° = 0.5000 ÷ 0.3420 = 1.46.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 8, 'PH-01', 'Which of the following instruments could generate parallax error when in use? (I) Protractor (II) Electronic balance (III) Metre rule (IV) Pair of vernier calipers', FALSE, NULL, 'I and III only', 'I and IV only', 'I, III and IV only', 'I, II and IV only', 'C', 'Parallax error comes from reading a scale at an angle. The electronic balance shows a digital value, so it has no such error; the other three have scales read by eye.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 9, 'PH-05', 'Which of the following statements about a laser beam is not correct?', FALSE, NULL, 'It is a parallel coherent beam of high intensity', 'It is produced by a process of stimulated emissions of radiation', 'Its intensity is practically unchanged with distance', 'It is a device which produces a collimated monochromatic light', 'D', 'A laser beam is light, not a device. The device that produces the beam is the laser.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 10, 'PH-09', 'The nucleus of an atom remains stable despite the repulsion among protons because the', FALSE, NULL, 'neutrons cancel out the charges of the protons.', 'electrons surrounding the nucleus hold it together.', 'strong nuclear force binds protons and neutrons tightly.', 'protons lose their charge when packed closely.', 'C', 'At very short range the strong nuclear force between nucleons is greater than the electrical repulsion between protons.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 11, 'PH-07', 'The condition under which Kirchhoffs mesh rule holds is that there must be a', FALSE, NULL, 'junction in the network.', 'source of emf.', 'closed loop in the circuit.', 'load in the circuit.', 'C', 'The mesh (loop) rule states that the sum of the voltage changes around any closed loop is zero.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 12, 'PH-06', 'Water of mass 250 g at 20 °C is thoroughly mixed with water of mass 200 g at 50 °C until thermal equilibrium is established at a temperature θ °C. Assuming no heat was lost to the surroundings, calculate the value of θ °C.', FALSE, NULL, '25.0 °C', '30.0 °C', '33.3 °C', '35.0 °C', 'C', 'Heat gained = heat lost: 250(θ - 20) = 200(50 - θ), so 450θ = 15,000 and θ = 33.3 °C.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 13, 'PH-09', 'A radioactive substance has a half-life of 4 years. If the initial amount of the substance is 160 g, how much of the substance would remain after 12 years?', FALSE, NULL, '20 g', '40 g', '60 g', '80 g', 'A', '12 years is 3 half-lives: 160 → 80 → 40 → 20 g.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 14, 'PH-07', 'A particle with charge 1.6 × 10⁻¹⁹ C enters a uniform magnetic field of magnitude 0.2 T at a speed of 4.0 × 10⁶ m s⁻¹. If the angle between the particles velocity and the magnetic field is 30°, determine the magnitude of the force acting on the particle.', FALSE, NULL, '1.6 × 10⁻³ N', '5.0 × 10⁻¹⁴ N', '6.4 × 10⁻¹⁴ N', '8.0 × 10⁻¹⁴ N', 'C', 'F = qvB sin θ = 1.6 × 10⁻¹⁹ × 4.0 × 10⁶ × 0.2 × 0.5 = 6.4 × 10⁻¹⁴ N.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 15, 'PH-06', 'The state of matter for which the intermolecular attraction is weak with moderate intermolecular separation is', FALSE, NULL, 'gas.', 'liquid.', 'solid.', 'plasma.', 'B', 'In a solid the attraction is strong and the spacing small; in a gas the attraction is negligible and the spacing large. A liquid lies between the two.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 16, 'PH-06', 'A scientist observes a substance filling its container evenly but compressible under pressure. Which of the statements below correctly links this behaviour to its molecular arrangement?', FALSE, NULL, 'Molecules are tightly packed in fixed positions.', 'Molecules are far apart with weak forces.', 'Molecules pass each other due to strong forces.', 'Molecules form strong bonds about their lattice.', 'B', 'The substance is a gas. Its molecules are far apart, so it can be compressed, and the forces are weak, so it fills its container.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 17, 'PH-07', 'A transformer operates at 50 Hz. If the frequency is increased to 60 Hz while keeping voltage constant, how do the core losses change? It', FALSE, NULL, 'increases.', 'decreases.', 'remains the same.', 'depends on the load current.', 'B', 'At constant voltage a higher frequency means a lower peak flux in the core. Hysteresis loss falls and eddy-current loss stays about the same, so the total core loss decreases.', 'hard', FALSE),
+
+('Elective Physics', 2026, 1, 18, 'PH-07', 'A piece of metal brought near a suspended bar magnet shows a strong attraction. It can be concluded that the piece of metal is a (I) magnetic material. (II) magnet with same polarity. (III) magnet with opposite polarity.', FALSE, NULL, 'I only', 'II only', 'I and II only', 'I and III only', 'D', 'A magnet attracts both unmagnetised magnetic materials and the opposite pole of another magnet. Like poles repel, so II is wrong.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 19, 'PH-09', 'An electron transitions from n = 4 to n = 2. Calculate the energy of the photon emitted. [Eₙ = -13.6/n² eV, 1 eV = 1.6 × 10⁻¹⁹ J]', FALSE, NULL, '2.55 × 10⁻¹⁹ J', '-6.0 × 10⁻¹⁹ J', '4.09 × 10⁻¹⁹ J', '-2.55 × 10⁻¹⁹ J', 'C', 'E₄ - E₂ = -0.85 - (-3.40) = 2.55 eV. In joules: 2.55 × 1.6 × 10⁻¹⁹ = 4.08 × 10⁻¹⁹ J, which matches the option 4.09 × 10⁻¹⁹ J.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 20, 'PH-05', 'During refraction of light between media, the ray', FALSE, NULL, 'slows down in the denser medium but bends towards the interface.', 'travels faster in the denser medium and bends towards the normal.', 'travels at the same speed irrespective of the density of the media.', 'slows down on entering a denser medium thus bending towards the normal.', 'D', 'Light travels more slowly in an optically denser medium, which makes the ray bend towards the normal.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 21, 'PH-07', 'The power factor in a.c. theory is dependent on the angle between', FALSE, NULL, 'root mean square current and the peak current.', 'peak voltage and the root mean square current.', 'root mean square voltage and the root mean square current.', 'root mean voltage and the root mean square voltage.', 'C', 'Power factor = cos φ, where φ is the phase angle between the r.m.s. voltage and the r.m.s. current.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 22, 'PH-08', 'Which of the following electronic devices is most suitable for use in voltage stabilizers?', FALSE, NULL, 'Diode valve', 'P-N junction diode', 'N-P-N transistor', 'Zener diode', 'D', 'In reverse breakdown a Zener diode keeps an almost constant voltage across it, so it is used to stabilise voltage.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 23, 'PH-07', 'The following fuse ratings 5 A, 10 A, 15 A and 30 A are available for installation. Which of these fuses would be most suitable for a circuit in which an electric fire alarm rated at 2.5 kW is to be connected, if the supply voltage is 240 V?', FALSE, NULL, '5 A', '10 A', '15 A', '30 A', 'C', 'I = P/V = 2,500 ÷ 240 = 10.4 A. The fuse should be rated just above this, so 15 A.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 24, 'PH-02', 'A force of 2.0 N acts on a body to produce an acceleration of 4.0 m s⁻². Calculate the mass of the body.', FALSE, NULL, '0.5 kg', '1.5 kg', '2.0 kg', '8.0 kg', 'A', 'm = F/a = 2.0 ÷ 4.0 = 0.5 kg.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 25, 'PH-07', 'A thermistor is a resistor', FALSE, NULL, 'which converts electrical energy into light.', 'whose resistance depends on the amount of light.', 'whose resistance depends on its temperature.', 'which converts light into electrical energy.', 'C', 'A thermistor is a temperature-dependent resistor. A resistor that depends on light is a light-dependent resistor (LDR).', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 26, 'PH-02', 'A block is placed on a ramp inclined at 30° to the horizontal. If the weight of the block is 100 N, calculate the component of the weight of the block acting parallel to the ramp.', FALSE, NULL, '50 N', '70 N', '87 N', '100 N', 'A', 'Component along the ramp = W sin 30° = 100 × 0.5 = 50 N.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 27, 'PH-04', 'The waves produced by the vibrations along a stretched string can be classified as (I) electromagnetic (II) longitudinal (III) mechanical (IV) transverse', FALSE, NULL, 'I and II only', 'II and III only', 'III and IV only', 'I and IV only', 'C', 'The waves need the string as a medium, so they are mechanical. The string moves at right angles to the direction of travel, so they are transverse.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 28, 'PH-07', 'Two identical charges are placed close to each other in an electric field. Which of the following statements about the charges are correct? (I) There exists a neutral point between them (II) They attract each other with an equal force (III) They repel each other with the same amount of force (IV) The mutual force between them obeys the inverse square law', FALSE, NULL, 'I, II and IV only', 'I, III and IV only', 'I and III only', 'I and IV only', 'B', 'Identical charges have the same sign, so they repel with equal forces (III). Their force follows Coulombs inverse square law (IV), and their fields cancel at a point between them (I).', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 29, 'PH-01', 'A cars speedometer shows that the car is moving at a speed of 7200 millimetres per second. This speed in kilometres per hour is', FALSE, NULL, '7.2 km h⁻¹.', '72.0 km h⁻¹.', '43.2 km h⁻¹.', '25.9 km h⁻¹.', 'D', '7200 mm/s = 7.2 m/s. Multiply by 3.6: 7.2 × 3.6 = 25.9 km/h.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 30, 'PH-07', 'When a charged body touches the metal case of a neutral electroscope, the gold leaf is', FALSE, NULL, 'charged.', 'uncharged.', 'diverged.', 'collapsed.', 'C', 'Charging the case creates a potential difference between the case and the leaf. The leaf responds to this difference and diverges.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 31, 'PH-02', 'Which of the following pairs of quantities is dimensionally equivalent to Youngs modulus of elasticity?', FALSE, NULL, 'Pressure and tensile stress', 'Tensile stress and power', 'Pressure and tensile strain', 'Energy and tensile strain', 'A', 'Youngs modulus = stress ÷ strain. Strain has no dimensions, so the modulus has the dimensions of stress, which are the same as those of pressure.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 32, 'PH-07', 'A galvanometer (0 - 5 mA) with a resistance of 2 Ω is to function as a (0 - 10 V) instrument. Which of the following conditions must be satisfied for the purpose?', FALSE, NULL, 'A 1998 Ω resistor is connected in series with the galvanometer', 'A 1998 Ω resistor is connected across the galvanometer', 'A 2 Ω standard resistor is connected in series with the galvanometer', 'A 2 Ω standard resistor is connected across the galvanometer', 'A', 'Total resistance needed = 10 V ÷ 0.005 A = 2000 Ω. The series resistor is 2000 - 2 = 1998 Ω.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 33, 'PH-07', 'Which of the statements below best explains how electric charges are distributed on different conductor shapes?', FALSE, NULL, 'Charges accumulate evenly on all surfaces regardless of shape', 'Charges are more concentrated on flatter surfaces', 'Charges distribute uniformly on curved non-metallic surfaces', 'Charges tend to concentrate more at sharp points', 'D', 'Charge density on a conductor is greatest where the surface is most sharply curved, that is, at points.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 34, 'PH-05', 'Two plane mirrors inclined at an angle θ to each other eventually produce 12 images. The value of θ is', FALSE, NULL, '27.62°', '27.69°', '29.91°', '32.72°', 'B', 'n = 360°/θ - 1, so 12 = 360°/θ - 1 and θ = 360° ÷ 13 = 27.69°.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 35, 'PH-07', 'A point charge is placed in an electric field. What is the electric field intensity at a point 0.2 m away from the point charge of magnitude 3.0 × 10⁻⁶ C? [(4πε₀)⁻¹ = 9.0 × 10⁹ N m² C⁻²]', FALSE, NULL, '3.00 × 10⁻⁵ N C⁻¹', '4.50 × 10⁵ N C⁻¹', '6.75 × 10⁻⁵ N C⁻¹', '6.75 × 10⁵ N C⁻¹', 'D', 'E = kq/r² = 9.0 × 10⁹ × 3.0 × 10⁻⁶ ÷ 0.2² = 6.75 × 10⁵ N C⁻¹.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 36, 'PH-02', 'Projectile motion is based on the assumption that the only force acting on the body in the motion is solely', FALSE, NULL, 'the bodys weight.', 'the viscous drag.', 'air resistance.', 'acceleration.', 'A', 'Air resistance is ignored, so gravity (the weight of the body) is the only force.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 37, 'PH-02', 'A solid iron ball weighs 50 N in air and 40 N when fully submerged in water. What is the buoyant force acting on the ball?', FALSE, NULL, '10 N', '20 N', '30 N', '40 N', 'A', 'Buoyant force = loss in weight = 50 - 40 = 10 N.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 38, 'PH-07', 'All the following statements are true about magnetic field lines except', FALSE, NULL, 'they do not cross each other.', 'they form closed loops from the north pole to the south pole.', 'they form closed loops from the south pole to the north pole.', 'the flux density shows the strength of the magnetic field.', 'C', 'Outside a magnet, field lines run from the north pole to the south pole.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 39, 'PH-08', 'A technician wants to store sound recordings with minimal noise interference. Which type of signal is more suitable and why?', FALSE, NULL, 'Analogue signal because it has smooth and continuous variation.', 'Analogue signal because it resists interference better.', 'Digital signal because its discrete values are less affected by noise.', 'Digital signal because it uses discrete values that are less affected by noise.', 'C', 'A digital signal has discrete values, so small amounts of noise do not change the stored information. (The last option is worded almost the same; the accepted answer is C.)', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 40, 'PH-08', 'Which of the following statements explains why LEDs are preferred in electronic displays?', FALSE, NULL, 'LEDs are costlier but emit more heat', 'LEDs glow with low energy', 'LEDs use more power', 'LEDs work only in reverse bias mode', 'B', 'LEDs give light while using little electrical energy. They work in forward bias.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 41, 'PH-01', 'Which of the following physical quantities is basic?', FALSE, NULL, 'Force', 'Energy', 'Power', 'Mass', 'D', 'Mass is one of the basic (fundamental) quantities. Force, energy and power are derived from mass, length and time.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 42, 'PH-07', 'Five identical capacitors are connected in parallel to a source in a circuit. If the effective capacitance is 200 µF, calculate the capacitance of each of the capacitors.', FALSE, NULL, '5.0 × 10⁻⁹ F', '2.5 × 10⁻⁸ F', '4.0 × 10⁻⁵ F', '2.0 × 10⁻⁴ F', 'C', 'In parallel, 5C = 200 µF, so C = 40 µF = 4.0 × 10⁻⁵ F.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 43, 'PH-08', 'In which of the following materials could the charge carriers be controlled by temperature?', FALSE, NULL, 'Conductor', 'Semiconductor', 'Insulator', 'Superconductor', 'B', 'Heating a semiconductor frees more electrons and holes, so its number of charge carriers changes with temperature.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 44, 'PH-02', 'What is meant by the moment of force?', FALSE, NULL, 'The ratio of force to the perpendicular distance from the pivot', 'The product of force and the perpendicular distance from the pivot', 'The force required to produce a turning effect', 'The amount of energy an object has', 'B', 'Moment = force × perpendicular distance from the pivot to the line of action of the force.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 45, 'PH-08', 'When a transistor is forward-biased at the base-emitter junction and reverse-biased at the collector-base junction, it', FALSE, NULL, 'enters cut off mode.', 'amplifies signals.', 'acts as a resistor.', 'switches off.', 'B', 'This biasing puts the transistor in its active region, where a small base current controls a larger collector current.', 'medium', FALSE),
+
+('Elective Physics', 2026, 1, 46, 'PH-02', 'Which of the situations below demonstrates Newtons first law of motion?', FALSE, NULL, 'Soccer ball remains still until it is kicked', 'A car speeds up as it moves downhill', 'A person lifts a box with more force to move it faster', 'A soccer ball kicked into the air', 'A', 'A body stays at rest or in uniform motion unless a resultant force acts on it.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 47, 'PH-02', 'Two race cars collide on a frictionless track. After the collision, the cars stick together and move with a common velocity. Which type of collision does this scenario describe?', FALSE, NULL, 'Elastic, because kinetic energy is conserved', 'Inelastic, because momentum is lost', 'Elastic, because momentum is lost', 'Inelastic, because kinetic energy is lost', 'D', 'When bodies stick together the collision is inelastic. Momentum is conserved, but some kinetic energy is changed to other forms.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 48, 'PH-07', 'When a magnet placed near a coil is moved through the coil, it', FALSE, NULL, 'produces light.', 'stops current flow.', 'produces a current.', 'reduces resistance.', 'C', 'The changing magnetic flux through the coil induces an e.m.f., which drives a current in a closed coil.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 49, 'PH-04', 'Which of the following terms is not a property of a longitudinal wave?', FALSE, NULL, 'Reflection', 'Diffraction', 'Polarization', 'Compression', 'C', 'Only transverse waves can be polarised.', 'easy', FALSE),
+
+('Elective Physics', 2026, 1, 50, 'PH-07', 'The region around a bar magnet where the lines of force are closest is the', FALSE, NULL, 'field.', 'neutral point.', 'pole.', 'meridian.', 'C', 'Field lines crowd together where the field is strongest, which is at the poles.', 'easy', FALSE)
+ON CONFLICT (subject, year, paper, question_number) DO UPDATE SET
+    topic_id = EXCLUDED.topic_id,
+    question_text = EXCLUDED.question_text,
+    has_diagram = EXCLUDED.has_diagram,
+    diagram_url = EXCLUDED.diagram_url,
+    option_a = EXCLUDED.option_a,
+    option_b = EXCLUDED.option_b,
+    option_c = EXCLUDED.option_c,
+    option_d = EXCLUDED.option_d,
+    correct_option = EXCLUDED.correct_option,
+    explanation = EXCLUDED.explanation,
+    difficulty = EXCLUDED.difficulty;
+
+INSERT INTO paper2_questions (
+    subject, year, paper, question_number, sub_question, topic_id,
+    question_text, has_diagram, diagram_url, model_answer, marks
+) VALUES
+('Elective Physics', 2026, 2, 1, 'a', 'PH-09', 'What is half-life of a radioactive atom?', FALSE, NULL, 'Half-life is the time taken for half of the radioactive atoms in a sample to decay (or for its activity to fall to half of its initial value).', 2),
+
+('Elective Physics', 2026, 2, 2, 'a', 'PH-08', 'Name the charge carriers in each of the following materials: (a) metals; (b) semi-conductors.', FALSE, NULL, '(a) Metals: free electrons. (b) Semiconductors: electrons and holes.', 2),
+
+('Elective Physics', 2026, 2, 3, 'a', 'PH-02', 'A projectile is launched at an angle of 30° to the horizontal with an initial velocity of 40 m s⁻¹. Calculate the range of the projectile. [g = 10 m s⁻²]', FALSE, NULL, 'R = u² sin 2θ / g = 40² × sin 60° ÷ 10 = 1600 × 0.8660 ÷ 10 = 138.6 m.', 2),
+
+('Elective Physics', 2026, 2, 4, 'a', 'PH-06', 'State the thermometric property for each of the following thermometers: (a) Constant volume gas thermometer; (b) Resistance thermometer.', FALSE, NULL, '(a) The pressure of a fixed mass of gas at constant volume. (b) The electrical resistance of a wire (for example platinum).', 2),
+
+('Elective Physics', 2026, 2, 5, 'a', 'PH-07', 'A current carrying conductor of length 2 m placed perpendicular to a uniform magnetic field of flux density 2 T experiences a force of 20 N. Calculate the current flowing through the conductor.', FALSE, NULL, 'F = BIL, so I = F/(BL) = 20 ÷ (2 × 2) = 5 A.', 2),
+
+('Elective Physics', 2026, 2, 6, 'a', 'PH-04', 'List two applications of echo.', FALSE, NULL, 'Any two: measuring the depth of the sea (sonar); finding the speed of sound; medical ultrasound scans; detecting cracks in metals; exploring for oil and minerals.', 2),
+
+('Elective Physics', 2026, 2, 7, 'a', 'PH-02', 'A spring is stretched 3 times its original length. Calculate the strain in the spring.', FALSE, NULL, 'New length = 3L, so extension = 3L - L = 2L. Strain = extension ÷ original length = 2L/L = 2 (no unit).', 2),
+
+('Elective Physics', 2026, 2, 8, 'a', 'PH-09', 'A metal has a work function of 2.0 eV. An ultraviolet light of photon energy 4.5 eV shines on the surface of the metal. Calculate the maximum energy of the emitted photoelectrons. [e = 1.6 × 10⁻¹⁹ C]', FALSE, NULL, 'Maximum kinetic energy = photon energy - work function = 4.5 - 2.0 = 2.5 eV = 2.5 × 1.6 × 10⁻¹⁹ = 4.0 × 10⁻¹⁹ J.', 3),
+
+('Elective Physics', 2026, 2, 9, 'a', 'PH-04', 'A progressive wave travels 25 cm in 0.5 seconds. Calculate the frequency of the wave if the distance between two successive troughs is 0.4 cm.', FALSE, NULL, 'v = 25 ÷ 0.5 = 50 cm/s. Wavelength = 0.4 cm. f = v/λ = 50 ÷ 0.4 = 125 Hz.', 3),
+
+('Elective Physics', 2026, 2, 10, 'a', 'PH-06', 'A rectangular sheet of metal 25.0 cm long and 20.0 cm wide initially at a temperature of 35 °C is heated to a final temperature of 120 °C. Calculate the increase in area of the sheet of metal. [α = 1.5 × 10⁻⁵ K⁻¹]', FALSE, NULL, 'A₀ = 25.0 × 20.0 = 500 cm². β = 2α = 3.0 × 10⁻⁵ K⁻¹. Temperature rise = 85 K. Increase in area = 500 × 3.0 × 10⁻⁵ × 85 = 1.275 cm² (about 1.28 cm²).', 3),
+
+('Elective Physics', 2026, 2, 10, 'b', 'PH-07', 'A variable alternating signal V = 25 sin 100πt is applied to a purely capacitive circuit. If the peak current in the circuit is 14.0 mA, calculate the capacitance of the capacitor. [π = 3.14]', FALSE, NULL, 'Xc = V₀/I₀ = 25 ÷ 0.014 = 1,785.7 Ω. ω = 100π = 314 rad/s. C = 1/(ωXc) = 1 ÷ (314 × 1,785.7) = 1.78 × 10⁻⁶ F (1.78 µF).', 3),
+
+('Elective Physics', 2026, 2, 10, 'c', 'PH-02', '(i) State two pieces of information that could be obtained from a velocity-time graph. (ii) For each of the information stated in (i), show how it could be obtained.', FALSE, NULL, '(i) Acceleration, and distance (displacement) travelled. (ii) Acceleration is the slope (gradient) of the graph: change in velocity ÷ time taken. Distance is the area between the graph and the time axis.', 3),
+
+('Elective Physics', 2026, 2, 10, 'd', 'PH-09', 'Explain how radiation containing alpha, beta and gamma would be affected by an electric field.', FALSE, NULL, 'Alpha particles are positively charged, so they are deflected towards the negative plate. Beta particles are negatively charged and much lighter, so they are deflected more, towards the positive plate. Gamma rays have no charge and pass through undeflected.', 3),
+
+('Elective Physics', 2026, 2, 10, 'e', 'PH-09', 'The energy Eₙ of a given state of principal quantum number n of a hydrogen-like atom is given by Eₙ = -122/n² eV. Draw an energy level diagram to show the transition of an electron from the ground state to the second excited state.', FALSE, NULL, 'E₁ = -122 eV (ground state), E₂ = -30.5 eV (first excited state), E₃ = -122/9 = -13.6 eV (second excited state). Draw three horizontal lines at these energies, with n = 1 lowest, and an upward arrow from n = 1 to n = 3. Energy absorbed = 122 - 13.6 = 108.4 eV.', 4),
+
+('Elective Physics', 2026, 2, 10, 'f', 'PH-04', 'A fisherman counts 180 sea waves in 1 minute. The distance between four successive crests is 12 metres. Calculate the speed of the wave.', FALSE, NULL, 'f = 180 ÷ 60 = 3 Hz. Four successive crests cover 3 wavelengths, so λ = 12 ÷ 3 = 4 m. v = fλ = 3 × 4 = 12 m/s.', 4),
+
+('Elective Physics', 2026, 2, 11, 'a', 'PH-02', 'A mercury column of height h exerts a pressure of 3.4 × 10⁴ Pa at the base of a vessel. Calculate the value of h. [Density of mercury = 13.6 × 10³ kg m⁻³, g = 10 m s⁻²]', FALSE, NULL, 'P = hρg, so h = 3.4 × 10⁴ ÷ (13.6 × 10³ × 10) = 0.25 m.', 3),
+
+('Elective Physics', 2026, 2, 11, 'b', 'PH-06', 'A temperature of 50 °C produces a fractional change in volume of 7.5 × 10⁻³ for a given metal sphere. Calculate the linear expansivity of the material of the sphere.', FALSE, NULL, 'Taking 50 °C as the temperature change: γ = 7.5 × 10⁻³ ÷ 50 = 1.5 × 10⁻⁴ K⁻¹. α = γ/3 = 5.0 × 10⁻⁵ K⁻¹.', 3),
+
+('Elective Physics', 2026, 2, 11, 'c', 'PH-07', 'An electrical source generates 50 kW of power at a voltage of 10 kV. The power is fed through a transmission cable of resistance 2 Ω. Calculate the power loss in the cable.', FALSE, NULL, 'I = P/V = 50,000 ÷ 10,000 = 5 A. Power loss = I²R = 5² × 2 = 50 W.', 3),
+
+('Elective Physics', 2026, 2, 11, 'd', 'PH-09', 'An x-ray tube is operated by the application of 25 kV across the tube. Calculate the shortest wavelength of photon radiated. [c = 3.0 × 10⁸ m s⁻¹, e = 1.6 × 10⁻¹⁹ C, h = 6.6 × 10⁻³⁴ J s]', FALSE, NULL, 'eV = hc/λ, so λ = hc/(eV) = (6.6 × 10⁻³⁴ × 3.0 × 10⁸) ÷ (1.6 × 10⁻¹⁹ × 25,000) = 4.95 × 10⁻¹¹ m.', 3),
+
+('Elective Physics', 2026, 2, 11, 'e', 'PH-07', '(i) State the condition necessary for a transformer to be 100% efficient. (ii) For an ideal transformer in operation, show that the turns ratio of the coil is related to the ratio of input current, I₁, to the output current, I₂.', FALSE, NULL, '(i) There must be no energy losses, so the output power equals the input power. (ii) Input power = output power: V₁I₁ = V₂I₂, so V₁/V₂ = I₂/I₁. For an ideal transformer V₁/V₂ = N₁/N₂. Therefore N₂/N₁ = I₁/I₂, so the turns ratio equals the ratio of input current to output current.', 4),
+
+('Elective Physics', 2026, 2, 11, 'f', 'PH-02', 'A man walks 4 km due east and then walks 5 km due south. He further walks x km due east such that the magnitude of his displacement is 8.6 km. (i) Sketch a vector diagram for the motion. (ii) Determine the value of x.', FALSE, NULL, '(i) Draw 4 km east, then 5 km south, then x km east, and join the start to the finish with the resultant of 8.6 km. (ii) Total east = (4 + x) km and total south = 5 km. (4 + x)² + 5² = 8.6², so (4 + x)² = 48.96 and 4 + x = 7.0. x = 3.0 km.', 4),
+
+('Elective Physics', 2026, 2, 12, 'a', 'PH-07', 'Two electrically charged parallel plates are 1.5 cm apart in vacuum. If an electron falls between the plates which are maintained at 20 V, calculate the magnitude of the force on the electron. [e = 1.6 × 10⁻¹⁹ C]', FALSE, NULL, 'E = V/d = 20 ÷ 0.015 = 1,333.3 V/m. F = eE = 1.6 × 10⁻¹⁹ × 1,333.3 = 2.13 × 10⁻¹⁶ N.', 3),
+
+('Elective Physics', 2026, 2, 12, 'b', 'PH-04', 'A plane progressive wave is represented by the equation y = 0.2 sin(200πt + (2/5)πx), where y and x are in centimetres and t in seconds. (i) Determine the velocity of the wave. (ii) Sketch the displacement graph of the wave, indicating the amplitude and the wavelength for one cycle.', FALSE, NULL, '(i) 2πf = 200π, so f = 100 Hz. 2π/λ = 2π/5, so λ = 5 cm. v = fλ = 100 × 5 = 500 cm/s (5 m/s), in the negative x direction. (ii) Draw one full sine curve of displacement against distance, with amplitude 0.2 cm and wavelength 5 cm marked.', 4),
+
+('Elective Physics', 2026, 2, 12, 'c', 'PH-09', 'The Bohr energy of the hydrogen atom is given by Eₙ = -13.6/n² eV. Given that the hydrogen atom undergoes de-excitation from the second excited state, calculate the frequency of the photon released. [1 eV = 1.6 × 10⁻¹⁹ J, h = 6.6 × 10⁻³⁴ J s]', FALSE, NULL, 'Second excited state is n = 3. Taking the fall to the ground state (n = 1): ΔE = 13.6(1 - 1/9) = 12.09 eV = 1.934 × 10⁻¹⁸ J. f = ΔE/h = 1.934 × 10⁻¹⁸ ÷ 6.6 × 10⁻³⁴ = 2.93 × 10¹⁵ Hz.', 3),
+
+('Elective Physics', 2026, 2, 12, 'd', 'PH-06', 'The rise in the body temperature of a baby over the normal temperature of 37 °C is 3.6 °F. Calculate the final temperature of the baby in degree celsius.', FALSE, NULL, 'A change of 9 °F equals a change of 5 °C, so 3.6 °F = 3.6 × 5/9 = 2 °C. Final temperature = 37 + 2 = 39 °C.', 3),
+
+('Elective Physics', 2026, 2, 12, 'e', 'PH-07', 'The graph shows a variation of voltage, V, with current, I, for two materials, X and Y. The line for X is steeper than the line for Y. (i) State two physical quantities that could be deduced from the graph. (ii) Which of the materials would be more suitable for making: (α) connecting wires; (β) standard resistors.', TRUE, 'Physics/2026/Paper 2/PH-2026-P2-Q12e-voltage-current.png', '(i) Resistance (the slope of the line) and conductance (the reciprocal of the slope). (ii) (α) Connecting wires: Y, because its smaller slope means a lower resistance. (β) Standard resistors: X, because it has the higher resistance.', 4),
+
+('Elective Physics', 2026, 2, 12, 'f', 'PH-02', 'State three applications of friction in daily human activities.', FALSE, NULL, 'Any three: walking without slipping; braking of vehicles and bicycles; striking a match; writing on paper or a board; holding or gripping objects; sharpening tools; nails and screws staying in wood.', 3),
+
+('Elective Physics', 2026, 2, 13, 'a', 'PH-02', '(i) State Newtons second law of motion. (ii) Use the law stated in (i) to show the principle of conservation of momentum.', FALSE, NULL, '(i) The rate of change of momentum of a body is proportional to the resultant force acting on it and takes place in the direction of the force. (ii) F = Δp/t. When two bodies A and B collide, the forces they exert on each other are equal and opposite and act for the same time: F_A = -F_B, so Δp_A/t = -Δp_B/t and Δp_A + Δp_B = 0. With no external force, the total momentum does not change.', 4),
+
+('Elective Physics', 2026, 2, 13, 'b', 'PH-07', 'Explain briefly why a capacitor prevents a direct current but allows an alternating current to pass through it.', FALSE, NULL, 'Reactance Xc = 1/(2πfC). For direct current f = 0, so the reactance is infinite: once the capacitor is charged, no more current flows. For alternating current the voltage keeps reversing, so the capacitor charges and discharges repeatedly and current flows continuously in the circuit.', 3),
+
+('Elective Physics', 2026, 2, 13, 'c', 'PH-09', 'A piece of ancient bone from a site showed a carbon-14 activity of 9.5 decays per minute per gram. A bone specimen from a living animal showed a carbon-14 activity of 12.0 decays per minute per gram. Estimate the age of the ancient bone. [Half-life of carbon-14 = 5570 years]', FALSE, NULL, 'λ = 0.693 ÷ 5570 = 1.244 × 10⁻⁴ per year. A = A₀e^(-λt), so t = ln(12.0/9.5) ÷ λ = 0.2336 ÷ (1.244 × 10⁻⁴) = 1,880 years (approximately).', 4),
+
+('Elective Physics', 2026, 2, 13, 'd', 'PH-07', 'Two point charges +32 nC and +20 nC are separated by a distance of 0.6 m in vacuum. Determine the position of the neutral point from the +32 nC charge. [k = 9 × 10⁹ N m² C⁻²]', FALSE, NULL, 'At the neutral point, x metres from the 32 nC charge: 32/x² = 20/(0.6 - x)². Taking square roots: x/(0.6 - x) = √(32/20) = 1.265. x = 0.759 ÷ 2.265 = 0.34 m from the +32 nC charge.', 3),
+
+('Elective Physics', 2026, 2, 13, 'e', 'PH-09', 'An electromagnetic radiation is incident on three different photosensitive surfaces, A, B and C. Use Einsteins photoelectric equation to explain each of the following observations: (i) photoelectrons emitted from A have zero kinetic energy; (ii) no photoelectrons were emitted from B; (iii) photoelectrons emitted from C have some kinetic energy.', FALSE, NULL, 'Einsteins equation: hf = W + KE(max). (i) For A, hf = W, so all the photon energy is used to free the electron and KE = 0. (ii) For B, hf < W, so the photon energy is not enough to free an electron. (iii) For C, hf > W, so the extra energy hf - W appears as kinetic energy.', 3),
+
+('Elective Physics', 2026, 2, 13, 'f', 'PH-02', '(i) State the principle of moments. (ii) A uniform bar of length 4.0 m is pivoted at its centre. A 30.0 N weight hangs 1.0 m left of the pivot. How far must a 50.0 N weight be hung to balance the bar horizontally?', FALSE, NULL, '(i) When a body is in equilibrium, the sum of the clockwise moments about any point equals the sum of the anticlockwise moments about the same point. (ii) 30.0 × 1.0 = 50.0 × d, so d = 0.6 m to the right of the pivot.', 3)
+ON CONFLICT (subject, year, paper, question_number, sub_question) DO UPDATE SET
+    topic_id = EXCLUDED.topic_id,
+    question_text = EXCLUDED.question_text,
+    has_diagram = EXCLUDED.has_diagram,
+    diagram_url = EXCLUDED.diagram_url,
+    model_answer = EXCLUDED.model_answer,
+    marks = EXCLUDED.marks;
+
+COMMIT;

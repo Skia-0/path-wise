@@ -1,0 +1,171 @@
+-- WASSCE 2026 (School Candidates) - CORE MATHEMATICS
+-- Transcribed from the scanned WAEC paper. The paper has no answer key:
+-- correct_option, explanation and model_answer were worked out separately.
+-- Paper 1: questions 1 to 39. Question 40 is on a page missing from the scan.
+-- Paper 2: marks per part are estimates; the paper gives only 8 marks (Section A) and 12 marks (Section B) per question.
+
+BEGIN;
+
+INSERT INTO questions (
+    subject, year, paper, question_number, topic_id, question_text,
+    has_diagram, diagram_url, option_a, option_b, option_c, option_d,
+    correct_option, explanation, difficulty, needs_review
+) VALUES
+('Core Mathematics', 2026, 1, 1, 'CM-01', 'Given that log₂ m = x, log₂ n = x - 1 and log₂ r = 2x, find the value of log₂(4mn²r).', FALSE, NULL, '4x⁻¹', '4x', '5x⁻¹', '5x', 'D', 'log₂(4mn²r) = log₂ 4 + log₂ m + 2 log₂ n + log₂ r = 2 + x + 2(x - 1) + 2x = 5x.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 2, 'CM-01', 'In a community of 100 assembly members, 30 are in both the Works and the Finance Committees, and 45 are in the Finance Committee only. If each member is in at least one of the two committees, how many are in the Works Committee?', FALSE, NULL, '15', '45', '55', '75', 'C', 'Everyone not in Finance only is in Works: 100 - 45 = 55.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 3, 'CM-01', 'Given that the equation 27^(2x) = (1/243)^(2 - 3y) is written as y = mx + c, find the value of c.', FALSE, NULL, '2/3', '-2/3', '3/5', '-3/5', 'A', 'In powers of 3: 6x = -5(2 - 3y) = -10 + 15y. So y = (6x + 10)/15 = (2/5)x + 2/3, and c = 2/3.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 4, 'CM-01', 'Solve: 2 log₂ x = log₂ 4.', FALSE, NULL, 'x = 0', 'x = 1', 'x = 2', 'x = 4', 'C', 'log₂ x² = log₂ 4, so x² = 4. Since x must be positive, x = 2.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 5, 'CM-02', 'Okyere buys 7 pens and 10 exercise books for GH₵39.00. An exercise book costs GH₵0.50 more than a pen. Find the cost of an exercise book.', FALSE, NULL, 'GH₵1.50', 'GH₵2.00', 'GH₵2.50', 'GH₵3.00', 'C', 'Let a pen cost p. 7p + 10(p + 0.50) = 39, so 17p = 34 and p = 2.00. An exercise book costs 2.00 + 0.50 = GH₵2.50.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 6, 'CM-07', 'Given that cos(2y) + sin(20°) = tan(50°) for 0° ≤ y ≤ 90°, find, correct to one decimal place, the value of y.', FALSE, NULL, '15.9°', '22.4°', '37.7°', '45.3°', 'A', 'cos(2y) = 1.1918 - 0.3420 = 0.8498, so 2y = 31.8° and y = 15.9°.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 7, 'CM-06', 'An equilateral triangle has side 8 cm. Find the area of the triangle.', FALSE, NULL, '4√3 cm²', '12√3 cm²', '16√3 cm²', '16√5 cm²', 'C', 'Area = ½ × 8 × 8 × sin 60° = 32 × (√3/2) = 16√3 cm².', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 8, 'CM-01', 'Afrah goes on a journey. She travels by taxi for 0.25 of the entire journey. She travels by motorbike for 0.6 of the entire journey and walks the remaining 1.83 km of the journey. Find the total distance of the entire journey.', FALSE, NULL, '12.2 km', '10.8 km', '7.4 km', '5.6 km', 'A', 'Fraction walked = 1 - 0.25 - 0.6 = 0.15. Total = 1.83 ÷ 0.15 = 12.2 km.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 9, 'CM-01', 'The complement of a given set is the set of all elements in the:', FALSE, NULL, 'set but not in the universal set.', 'set and also in the universal set.', 'universal set but not in the given set.', 'empty set but not in the given set.', 'C', 'The complement of a set contains the members of the universal set that are not in the set.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 10, 'CM-03', 'Cynthia shared a 60 kg bag of rice among Ama, Bless and Issifu. Bless got twice as much as Ama and thrice as much as Issifu. If 5 kg of the rice was left after the sharing, how many kilograms did Bless get?', FALSE, NULL, '10', '20', '30', '40', 'C', 'Let Bless get b. Then Ama gets b/2 and Issifu gets b/3. b + b/2 + b/3 = 55, so 11b/6 = 55 and b = 30.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 11, 'CM-03', 'Given that x : y = 5 : 8 and y : z = 6 : 25, find, in simplest form, x : y : z.', FALSE, NULL, '5 : 8 : 125', '5 : 48 : 100', '15 : 24 : 100', '30 : 48 : 25', 'C', 'Make y equal in both ratios (LCM of 8 and 6 is 24): x : y = 15 : 24 and y : z = 24 : 100. So x : y : z = 15 : 24 : 100.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 12, 'CM-01', 'A 10-metre length wire increased in length to 10.245 m when its temperature increased. Calculate the percentage increase.', FALSE, NULL, '2.45%', '2.39%', '4.45%', '2.54%', 'A', 'Increase = 0.245 m. Percentage = (0.245 ÷ 10) × 100% = 2.45%.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 13, 'CM-06', 'A rectangle of dimension 6 cm by 4 cm is enlarged with a scale factor of 3. Find the area of the image of the rectangle.', FALSE, NULL, '216 cm²', '72 cm²', '36 cm²', '24 cm²', 'A', 'The image measures 18 cm by 12 cm, so its area is 216 cm². (Area scale factor = 3² = 9.)', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 14, 'CM-01', 'Bonsu and Kontor run at 3 km/h and 2 km/h respectively. If Bonsu runs for 8 hours, how long will it take Kontor to run the same distance?', FALSE, NULL, '9 hours', '12 hours', '16 hours', '24 hours', 'B', 'Distance = 3 × 8 = 24 km. Time for Kontor = 24 ÷ 2 = 12 hours.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 15, 'CM-01', 'Amuzu is 90 months younger than Konadu. If Konadu was born on 1st January 1950, when was Amuzu born?', FALSE, NULL, '1st January 1948', '1st July 1943', '1st July 1957', '1st June 1958', 'C', '90 months = 7 years 6 months. A younger person is born later: 1st January 1950 + 7 years 6 months = 1st July 1957.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 16, 'CM-02', 'Two thirds of Ayensus age is 5 years more than Barakisus age. If Ayensu is 24 years old, find Barakisus age.', FALSE, NULL, '29 years', '31 years', '19 years', '11 years', 'D', 'Two thirds of 24 is 16. Barakisu is 16 - 5 = 11 years old.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 17, 'CM-02', 'Find the values of y which satisfy the equation y + 1/(y - 2) = 9/2.', FALSE, NULL, 'y = -4, -5/2', 'y = 4, -5/2', 'y = 4, 5/2', 'y = -4, 5/2', 'C', 'Multiply by 2(y - 2): 2y(y - 2) + 2 = 9(y - 2), so 2y² - 13y + 20 = 0. Then (2y - 5)(y - 4) = 0, giving y = 4 or 5/2.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 18, 'CM-05', 'The shape of the floor of a community centre is a regular polygon. If the sum of the interior angles of the floor is 1440°, find the number of sides.', FALSE, NULL, '6', '8', '10', '12', 'C', '(n - 2) × 180° = 1440°, so n - 2 = 8 and n = 10.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 19, 'CM-04', 'The starting monthly pay of a labourer in a certain school was GH₵1,800.00. At the beginning of each subsequent year GH₵240.00 is added to the previous years pay. Find the labourers pay at the beginning of the 11th year.', FALSE, NULL, 'GH₵2,400.00', 'GH₵2,640.00', 'GH₵4,200.00', 'GH₵4,440.00', 'C', 'This is an arithmetic progression with a = 1,800 and d = 240. The 11th term is 1,800 + 10 × 240 = GH₵4,200.00.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 20, 'CM-05', 'In a triangle, the largest interior angle is 4 times the size of the smallest angle. The other angle is 27° less than the largest angle. Find the largest angle.', FALSE, NULL, '69°', '65°', '92°', '119°', 'C', 'Let the smallest angle be s. s + 4s + (4s - 27) = 180, so 9s = 207 and s = 23. The largest angle is 4 × 23° = 92°.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 21, 'CM-05', 'In the diagram, QSR and PTR are straight lines. QP is parallel to ST, |QR| = 20 cm, |QS| = 8 cm and |ST| = 9 cm. Find |QP|.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q21-similar-triangles.png', '5.4 cm', '11 cm', '15 cm', '22.5 cm', 'C', '|SR| = 20 - 8 = 12 cm. Triangles PQR and TSR are similar, so |QP|/9 = 20/12 and |QP| = 15 cm.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 22, 'CM-05', 'In the diagram, P, Q, R, S and T are points on a circle of centre O. Angle QPR = 30° and angle PTO = 56°. Find angle QRP.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q22-23-circle.png', '30°', '60°', '90°', '120°', 'B', 'PR is a diameter, so angle PQR = 90° (angle in a semicircle). Angle QRP = 180° - 90° - 30° = 60°.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 23, 'CM-05', 'In the diagram, P, Q, R, S and T are points on a circle of centre O. Angle QPR = 30° and angle PTO = 56°. Find angle RST.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q22-23-circle.png', '94°', '124°', '150°', '154°', 'B', 'OP = OT (radii), so angle OPT = angle PTO = 56°. PRST is a cyclic quadrilateral, so angle RST = 180° - 56° = 124°.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 24, 'CM-11', 'A box contains 20 pens, all of the same size. 40% are black and the rest are blue. Two pens are selected at random, one after the other without replacement. Calculate the probability that both are blue.', FALSE, NULL, '4/25', '14/25', '9/25', '33/95', 'D', 'Blue pens = 60% of 20 = 12. P(both blue) = 12/20 × 11/19 = 132/380 = 33/95.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 25, 'CM-02', 'The costs (GH₵) of a pen and a pencil in a shop are P and R respectively. A student bought 15 pens and 5 pencils for Q. Express R in terms of P and Q.', FALSE, NULL, 'R = (Q + 15P)/5', 'R = (Q - 15P)/5', 'R = (Q - 5P)/15', 'R = (Q + 15P)/15', 'B', '15P + 5R = Q, so 5R = Q - 15P and R = (Q - 15P)/5.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 26, 'CM-01', 'A mason measured the height of a building to be 10.1 m. If the actual height of the building is 10 m, calculate the percentage error.', FALSE, NULL, '10%', '1.01%', '1.0%', '0.1%', 'C', 'Error = 0.1 m. Percentage error = (0.1 ÷ 10) × 100% = 1.0%.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 27, 'CM-07', 'The diagram shows two communities P and Q in a plane. T is 50 km due east of P, and Q is 40 km due south of T. Find the bearing of Q from P.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q27-bearing.png', '039°', '051°', '129°', '309°', 'C', 'The angle below the east line is tan⁻¹(40/50) = 38.7°. Bearing = 90° + 38.7° = 128.7°, which is 129° to the nearest degree.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 28, 'CM-10', 'The box plot shows the distribution of marks scored by 60 students in a test. Find the interquartile range.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q28-box-plot.png', '10', '14', '4', '3', 'C', 'The box runs from the lower quartile, 10, to the upper quartile, 14. Interquartile range = 14 - 10 = 4.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 29, 'CM-06', 'A farmer hired labourers to weed a circular farm of radius 210 m. If each labourer weeded 9,240 m², how many labourers were hired? [Take π = 22/7]', FALSE, NULL, '7', '14', '15', '44', 'C', 'Area = 22/7 × 210² = 138,600 m². Number of labourers = 138,600 ÷ 9,240 = 15.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 30, 'CM-07', 'Priscilla climbed a coconut tree which was slanting at 35° to the horizontal ground. She plucked fruit and dropped it vertically to the ground through a distance of 20.5 m. How far from the ground, to the nearest metre, did Priscilla climb along the tree?', FALSE, NULL, '12 m', '17 m', '25 m', '36 m', 'D', 'sin 35° = 20.5/d, so d = 20.5 ÷ 0.5736 = 35.7 m, which is 36 m to the nearest metre.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 31, 'CM-11', 'In a class of 50 learners, 20 offer Biology and 36 offer Mathematics. Each of the learners offers at least one of the two subjects. Find the probability that a learner chosen at random from the class offers both subjects.', FALSE, NULL, '22/55', '5/6', '7/10', '3/25', 'D', 'Number offering both = 20 + 36 - 50 = 6. Probability = 6/50 = 3/25.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 32, 'CM-06', 'The diameter of a wheel of a bicycle is 84 cm. A cyclist rides the bicycle over a distance of 46.2 km. Calculate the number of revolutions made. [Take π = 22/7]', FALSE, NULL, '35,000', '17,500', '8,750', '4,375', 'B', 'Circumference = 22/7 × 84 = 264 cm = 2.64 m. Revolutions = 46,200 ÷ 2.64 = 17,500.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 33, 'CM-03', 'A farmer invested GH₵6,000.00 in a business at 5.5% per annum simple interest. Find the amount at the end of 8 years.', FALSE, NULL, 'GH₵11,280.00', 'GH₵10,800.00', 'GH₵8,640.00', 'GH₵8,400.00', 'C', 'Interest = 6,000 × 0.055 × 8 = GH₵2,640. Amount = 6,000 + 2,640 = GH₵8,640.00.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 34, 'CM-10', 'The Assembly member of a community observed that boys in the community do not go to school on market days. Which type of data collection tool was used?', FALSE, NULL, 'Primary and qualitative', 'Primary and quantitative', 'Secondary and qualitative', 'Secondary and quantitative', 'A', 'The member collected the information first-hand by observation, so it is primary. It describes behaviour and not numbers, so it is qualitative.', 'easy', FALSE),
+
+('Core Mathematics', 2026, 1, 35, 'CM-03', 'At the beginning of 2022, Mr Appiadus house was worth GH₵240,000.00. The value of his house increased by 4% each year. Find the value at the beginning of 2025.', FALSE, NULL, 'GH₵249,600.00', 'GH₵259,584.00', 'GH₵269,967.36', 'GH₵280,766.05', 'C', 'There are 3 yearly increases: 240,000 × 1.04³ = GH₵269,967.36.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 36, 'CM-05', 'In the diagram, P, Q, R and S are points on the circumference of a circle, centre O. Angle SRQ = (x + 20)° and the angle at O facing P is (4x - 140)°. Find the value of x.', TRUE, 'C-Math/2026/Paper 1/CM-2026-P1-Q36-circle-centre.png', '70°', '80°', '90°', '95°', 'C', 'The angle at the centre is twice the angle at the circumference on the same arc: 4x - 140 = 2(x + 20), so 2x = 180 and x = 90.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 37, 'CM-10', 'The ordered marks of eight students in a test are (x + 3), 9, (2x + 3), 13, 15, 16, 18 and (x² - 5), and the range is 12. Find the value of x.', FALSE, NULL, '3', '4', '5', '6', 'C', 'Range: (x² - 5) - (x + 3) = 12, so x² - x - 20 = 0 and (x - 5)(x + 4) = 0. Since x = -4 does not keep the marks in order, x = 5.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 38, 'CM-10', 'The ordered marks of eight students in a test are (x + 3), 9, (2x + 3), 13, 15, 16, 18 and (x² - 5), and the range is 12. Calculate the mean score of the test.', FALSE, NULL, '13', '14', '15', '16', 'B', 'x = 5, so the marks are 8, 9, 13, 13, 15, 16, 18 and 20. Their sum is 112 and the mean is 112 ÷ 8 = 14.', 'medium', FALSE),
+
+('Core Mathematics', 2026, 1, 39, 'CM-11', 'The ordered marks of eight students in a test are (x + 3), 9, (2x + 3), 13, 15, 16, 18 and (x² - 5), and the range is 12. If a student is selected at random, find the probability that he/she scores at least 15.', FALSE, NULL, '1/2', '3/4', '1/4', '7/8', 'A', 'x = 5, so the marks are 8, 9, 13, 13, 15, 16, 18 and 20. Four of the eight are at least 15, so the probability is 4/8 = 1/2.', 'medium', FALSE)
+ON CONFLICT (subject, year, paper, question_number) DO UPDATE SET
+    topic_id = EXCLUDED.topic_id,
+    question_text = EXCLUDED.question_text,
+    has_diagram = EXCLUDED.has_diagram,
+    diagram_url = EXCLUDED.diagram_url,
+    option_a = EXCLUDED.option_a,
+    option_b = EXCLUDED.option_b,
+    option_c = EXCLUDED.option_c,
+    option_d = EXCLUDED.option_d,
+    correct_option = EXCLUDED.correct_option,
+    explanation = EXCLUDED.explanation,
+    difficulty = EXCLUDED.difficulty;
+
+INSERT INTO paper2_questions (
+    subject, year, paper, question_number, sub_question, topic_id,
+    question_text, has_diagram, diagram_url, model_answer, marks
+) VALUES
+('Core Mathematics', 2026, 2, 1, 'a', 'CM-03', 'Ato bought 150 kg of fish for GH₵2,250.00. At what price should a kilogram of the fish be sold to make at least 20% profit?', FALSE, NULL, 'Cost per kg = 2,250 ÷ 150 = GH₵15.00. Selling price for 20% profit = 1.20 × 15.00 = GH₵18.00. The fish should be sold at GH₵18.00 or more per kg.', 4),
+
+('Core Mathematics', 2026, 2, 1, 'b', 'CM-01', 'The population growth of a community follows the model P = 20,000(2.72)^(0.03t), where t is the number of years after 2020. In how many years will the population reach 30,000?', FALSE, NULL, '30,000 = 20,000(2.72)^(0.03t), so 1.5 = (2.72)^(0.03t). Taking logs: 0.03t = log 1.5 ÷ log 2.72 = 0.1761 ÷ 0.4346 = 0.4052. t = 13.5 years (approximately).', 4),
+
+('Core Mathematics', 2026, 2, 2, 'a', 'CM-01', 'A pharmacist asked a patient to take 5 ml every 8 hours of a 100 ml mixture. The patient began to take the mixture on Tuesday at 10:00 am. On what day will the mixture get finished?', FALSE, NULL, 'Number of doses = 100 ÷ 5 = 20. The last dose comes 19 intervals after the first: 19 × 8 = 152 hours = 6 days 8 hours. 6 days after Tuesday is Monday, and 8 hours after 10:00 am is still Monday. The mixture finishes on Monday.', 5),
+
+('Core Mathematics', 2026, 2, 2, 'b', 'CM-01', 'A pharmacist asked a patient to take 5 ml every 8 hours of a 100 ml mixture. The patient began to take the mixture on Tuesday at 10:00 am. At what time will the patient take the last mixture?', FALSE, NULL, 'The 20th dose is 152 hours = 6 days 8 hours after Tuesday 10:00 am. 10:00 am + 8 hours = 6:00 pm (on Monday).', 3),
+
+('Core Mathematics', 2026, 2, 3, 'a', 'CM-06', 'The perimeter of the base of a cylindrical water tank is 220 cm and the height is 56.5 cm. [Take π = 3.142] Calculate, correct to two decimal places, the total surface area.', FALSE, NULL, '2πr = 220, so r = 220 ÷ 6.284 = 35.0095 cm. Curved surface = 220 × 56.5 = 12,430 cm². Two circular ends = 2πr² = 220 × 35.0095 = 7,702.10 cm². Total surface area = 20,132.10 cm² (closed tank).', 5),
+
+('Core Mathematics', 2026, 2, 3, 'b', 'CM-06', 'The perimeter of the base of a cylindrical water tank is 220 cm and the height is 56.5 cm. [Take π = 3.142] Calculate, correct to two decimal places, in litres, the quantity of water the tank can hold.', FALSE, NULL, 'r = 35.0095 cm. Volume = πr²h = 3,851.05 × 56.5 = 217,584 cm³. Since 1 litre = 1,000 cm³, the tank holds 217.58 litres.', 3),
+
+('Core Mathematics', 2026, 2, 4, 'a', 'CM-11', 'Two fair six-faced dice are rolled at the same time. (i) State whether the two events are independent or not. (ii) Give a reason for the answer in (i).', FALSE, NULL, '(i) The events are independent. (ii) The result on one die does not affect the result on the other die.', 3),
+
+('Core Mathematics', 2026, 2, 4, 'b', 'CM-11', 'Two fair six-faced dice are rolled at the same time. Find the probability that: (i) the first die showed a 2, and the second die showed an odd number; (ii) both dice showed even numbers.', FALSE, NULL, '(i) 1/6 × 3/6 = 1/12. (ii) 3/6 × 3/6 = 1/4.', 5),
+
+('Core Mathematics', 2026, 2, 5, 'a', 'CM-02', 'The size of a farmland that can be worked on depends on a fixed number of permanent labourers and a variable number of hired labourers. For a 14 acre farm, 10 labourers are hired and for a 59 acre farm, 100 labourers are hired. Find the number of permanent labourers.', FALSE, NULL, 'Let the size be S = a + bn, where a is the fixed part (permanent labourers) and n is the number of hired labourers. 14 = a + 10b and 59 = a + 100b. Subtracting: 45 = 90b, so b = 0.5 and a = 14 - 5 = 9. The constant a stands for the permanent labourers, so there are 9 permanent labourers.', 5),
+
+('Core Mathematics', 2026, 2, 5, 'b', 'CM-02', 'The size of a farmland that can be worked on depends on a fixed number of permanent labourers and a variable number of hired labourers. For a 14 acre farm, 10 labourers are hired and for a 59 acre farm, 100 labourers are hired. Find the size of a farm land which would require 80 hired labourers.', FALSE, NULL, 'From S = 9 + 0.5n: S = 9 + 0.5 × 80 = 49 acres.', 3),
+
+('Core Mathematics', 2026, 2, 6, 'a', 'CM-01', 'In a class, 50 learners took an examination in Science and Mathematics. (m² - 6) learners passed in Science, (6m + 4) learners passed in Mathematics, (4m + 1) passed in both subjects and 5 of them did not pass in any of the subjects. Illustrate the information in a Venn diagram.', FALSE, NULL, 'Draw two overlapping circles, S and M, in a rectangle for the 50 learners. Both = 4m + 1. Science only = (m² - 6) - (4m + 1) = m² - 4m - 7. Mathematics only = (6m + 4) - (4m + 1) = 2m + 3. Outside both circles = 5.', 4),
+
+('Core Mathematics', 2026, 2, 6, 'b', 'CM-02', 'In a class, 50 learners took an examination in Science and Mathematics. (m² - 6) learners passed in Science, (6m + 4) learners passed in Mathematics, (4m + 1) passed in both subjects and 5 of them did not pass in any of the subjects. Find the value of m.', FALSE, NULL, '(m² - 4m - 7) + (4m + 1) + (2m + 3) + 5 = 50, so m² + 2m - 48 = 0. (m + 8)(m - 6) = 0. Since m must be positive, m = 6.', 4),
+
+('Core Mathematics', 2026, 2, 6, 'c', 'CM-11', 'In a class, 50 learners took an examination in Science and Mathematics. (m² - 6) learners passed in Science, (6m + 4) learners passed in Mathematics, (4m + 1) passed in both subjects and 5 of them did not pass in any of the subjects. If a learner is selected at random from the class, find the probability that the learner passed in: (i) only one subject; (ii) Science but not Mathematics.', FALSE, NULL, 'With m = 6: Science only = 36 - 24 - 7 = 5 and Mathematics only = 15. (i) (5 + 15)/50 = 2/5. (ii) 5/50 = 1/10.', 4),
+
+('Core Mathematics', 2026, 2, 7, 'a', 'CM-03', 'In a fun club, there were 100 more males than females. When 20 more females joined the club, the ratio of males to females became 5 : 3. Find the number of females initially in the club.', FALSE, NULL, 'Let the initial number of females be f. (f + 100)/(f + 20) = 5/3, so 3f + 300 = 5f + 100 and f = 100. There were 100 females initially.', 6),
+
+('Core Mathematics', 2026, 2, 7, 'b', 'CM-01', 'Rosemond can trim a hedge in 12 days and Lucy can do it in 15 days. If they are joined by Alice, they can complete the work in 4 days. How long will it take Alice alone to complete the same work?', FALSE, NULL, 'Work per day by Alice = 1/4 - 1/12 - 1/15 = (15 - 5 - 4)/60 = 6/60 = 1/10. Alice alone takes 10 days.', 6),
+
+('Core Mathematics', 2026, 2, 8, 'a', 'CM-02', 'The sum of three natural numbers is 70. The first number is two-thirds the second number. The third number is the sum of the first and second numbers. Find the numbers.', FALSE, NULL, 'Let the second number be y. The first is 2y/3 and the third is 5y/3. 2y/3 + y + 5y/3 = 70, so 10y/3 = 70 and y = 21. The numbers are 14, 21 and 35.', 5),
+
+('Core Mathematics', 2026, 2, 8, 'b', 'CM-02', 'A telecommunication company offers 6 hours of talk time and 5 GB of data for GH₵59.00. It also offers 24 hours of talk time and 16 GB of data for GH₵208.00. (i) Write a mathematical model for the information. (ii) Find the cost of: (I) one hour of talk time; (II) one GB of data.', FALSE, NULL, '(i) Let one hour cost GH₵t and one GB cost GH₵d. 6t + 5d = 59 and 24t + 16d = 208. (ii) Multiply the first equation by 4: 24t + 20d = 236. Subtract: 4d = 28, so d = 7. Then 6t = 59 - 35 = 24 and t = 4. One hour costs GH₵4.00 and one GB costs GH₵7.00.', 7),
+
+('Core Mathematics', 2026, 2, 9, 'a', 'CM-02', 'Given that a = u + V/b and R = u + V/a, express b in terms of u, V and R.', FALSE, NULL, 'From R = u + V/a: a = V/(R - u). From a = u + V/b: b = V/(a - u). So b = V ÷ [V/(R - u) - u] = V(R - u)/(V - uR + u²).', 6),
+
+('Core Mathematics', 2026, 2, 9, 'b', 'CM-04', 'A woman shared GH₵7,280.00 among all her children. Starting from the youngest she gave GH₵20.00, GH₵60.00, GH₵180.00 and so on. How many children does the woman have?', FALSE, NULL, 'The amounts form a geometric progression with a = 20 and r = 3. Sum = 20(3ⁿ - 1)/2 = 7,280, so 3ⁿ - 1 = 728 and 3ⁿ = 729 = 3⁶. The woman has 6 children.', 6),
+
+('Core Mathematics', 2026, 2, 10, 'a', 'CM-08', 'A point Q is translated by the vector (15, -16) onto the image (10, -4). Find Q(x, y).', FALSE, NULL, 'x + 15 = 10, so x = -5. y - 16 = -4, so y = 12. Q is (-5, 12).', 4),
+
+('Core Mathematics', 2026, 2, 10, 'b', 'CM-06', 'In the diagram, MNPR is a rectangular lawn and TQSR is a square of side x m to be used as a flower bed. |MT| = 7 m, |SP| = 2 m and the total area of the lawn is 50 m². Find the: (i) value of x; (ii) length and width of the lawn.', TRUE, 'C-Math/2026/Paper 2/CM-2026-P2-Q10b-lawn.png', '(i) Length = (x + 7) m and width = (x + 2) m. (x + 7)(x + 2) = 50, so x² + 9x - 36 = 0 and (x + 12)(x - 3) = 0. Since x is positive, x = 3. (ii) Length = 3 + 7 = 10 m and width = 3 + 2 = 5 m.', 8),
+
+('Core Mathematics', 2026, 2, 11, 'a', 'CM-07', 'On one particular morning a man and his daughter left their house. The man went due South of the house and his daughter went due East of the house. The average speed, in km/h, of the man was one and a half times the daughters average speed. After 2 hours, the distance between them was (22/5)√13 km. Illustrate the information in a diagram.', FALSE, NULL, 'Draw a right-angled triangle with the right angle at the house H. The man M is directly below H (South), the daughter D is to the right of H (East), and MD = (22/5)√13 km is the hypotenuse.', 2),
+
+('Core Mathematics', 2026, 2, 11, 'b', 'CM-06', 'On one particular morning a man and his daughter left their house. The man went due South of the house and his daughter went due East of the house. The average speed, in km/h, of the man was one and a half times the daughters average speed. After 2 hours, the distance between them was (22/5)√13 km. Calculate the distance of the man from the house.', FALSE, NULL, 'Let the daughters speed be v. After 2 hours, HD = 2v and HM = 2 × 1.5v = 3v. MD² = (2v)² + (3v)² = 13v², so MD = v√13. v = 22/5 = 4.4 km/h. HM = 3 × 4.4 = 13.2 km.', 6),
+
+('Core Mathematics', 2026, 2, 11, 'c', 'CM-07', 'On one particular morning a man and his daughter left their house. The man went due South of the house and his daughter went due East of the house. The average speed, in km/h, of the man was one and a half times the daughters average speed. After 2 hours, the distance between them was (22/5)√13 km. Find the bearing of the man from his daughter.', FALSE, NULL, 'HD = 8.8 km and HM = 13.2 km. The man is south-west of the daughter. The angle west of south = tan⁻¹(8.8/13.2) = 33.7°. Bearing = 180° + 33.7° = 213.7°, which is 214° to the nearest degree.', 4),
+
+('Core Mathematics', 2026, 2, 12, 'a', 'CM-10', 'The marks scored by some learners in a test are: 9, 8, 6, 7, 4, 5 and 4. Calculate: (i) correct to two decimal places, the mean mark; (ii) the median.', FALSE, NULL, '(i) Sum = 43, so mean = 43 ÷ 7 = 6.14. (ii) In order: 4, 4, 5, 6, 7, 8, 9. The median is 6.', 6),
+
+('Core Mathematics', 2026, 2, 12, 'b', 'CM-11', 'A bag contains green and red marbles, all of the same size. The number of red is 12 more than the number of green. The probability of selecting at random a green marble is 1/5. Find the total number of marbles in the bag.', FALSE, NULL, 'Let the number of green marbles be g. Total = 2g + 12. g/(2g + 12) = 1/5, so 5g = 2g + 12 and g = 4. Total = 2 × 4 + 12 = 20 marbles.', 6),
+
+('Core Mathematics', 2026, 2, 13, 'a', 'CM-10', 'The scores of some students in a test are: 16, 11, 8, 15, 12, 14, 12, 7, 16, 10 and 10. Find the semi-interquartile range.', FALSE, NULL, 'In order: 7, 8, 10, 10, 11, 12, 12, 14, 15, 16, 16 (11 scores). Q1 is the 3rd score = 10 and Q3 is the 9th score = 15. Semi-interquartile range = (15 - 10)/2 = 2.5.', 5),
+
+('Core Mathematics', 2026, 2, 13, 'b', 'CM-10', 'The data shows the ordered marks obtained by some candidates in an interview: 30, 43, 47, (y² + 14), (10y - 3), 72, 84 and 88. (i) If the median mark is 65, find the value of y. (ii) Given that 37.5% of the candidates passed the interview, determine the pass mark.', FALSE, NULL, '(i) The median is the mean of the 4th and 5th marks: (y² + 14 + 10y - 3)/2 = 65, so y² + 10y - 119 = 0 and (y + 17)(y - 7) = 0. y = 7. (ii) 37.5% of 8 = 3 candidates passed. The top three marks are 72, 84 and 88, so the pass mark is 72.', 7)
+ON CONFLICT (subject, year, paper, question_number, sub_question) DO UPDATE SET
+    topic_id = EXCLUDED.topic_id,
+    question_text = EXCLUDED.question_text,
+    has_diagram = EXCLUDED.has_diagram,
+    diagram_url = EXCLUDED.diagram_url,
+    model_answer = EXCLUDED.model_answer,
+    marks = EXCLUDED.marks;
+
+COMMIT;

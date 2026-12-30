@@ -137,3 +137,13 @@ class UserProfileResponse(BaseModel):
     first_name: Optional[str] = None
     full_name: Optional[str] = None
     created_at: str
+
+
+class AccountDetailsResponse(BaseModel):
+    email: str
+    full_name: str
+    created_at: str
+
+
+class AccountDeleteRequest(BaseModel):
+    password: str
