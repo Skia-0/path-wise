@@ -166,11 +166,11 @@ INSERT INTO questions (
 ),
 (
     'Core Mathematics', 2021, 1, 18, 'CM-03',
-    'A trader paid import duty of 38 kobo in the naira on the cost of an engine. If a total of ₦22,800.00 was paid as import duty, calculate the cost of the engine.',
+    'A trader paid import duty of 38 pesewas on every cedi of the cost of an engine. If a total of GH₵22,800.00 was paid as import duty, calculate the cost of the engine.',
     FALSE, NULL,
-    '₦18,000.00', '₦24,000.00', '₦60,000.00', '₦120,000.00',
+    'GH₵18,000.00', 'GH₵24,000.00', 'GH₵60,000.00', 'GH₵120,000.00',
     'C',
-    '38 kobo per naira = 38%. Duty = 0.38 * Cost = 22,800 => Cost = 22,800 / 0.38 = ₦60,000.00.',
+    '38 pesewas on every cedi = 38%. Duty = 0.38 × Cost = 22,800 => Cost = 22,800 / 0.38 = GH₵60,000.00.',
     'medium', FALSE
 ),
 (
@@ -659,7 +659,7 @@ ii) B) sin(QPR)/6 = sin(105°)/8.75 => angle QPR ≈ 41.48°. Bearing of R from 
     'In the diagram PQ touches the circle MNOP at P and NP is a diameter. Angle MPQ = 33° and angle PMO = 67°. Find: i) angle NMO; ii) angle MPO.',
     TRUE, 'C-Math/2021/Paper 2/CM-2021-P2-Q11b-circle-tangent.png',
     'i) Angle NMP = 90° (angle in semicircle). angle NMO = 90° - 67° = 23°.
-ii) By Alternate Segment Theorem, angle MNP = angle MPQ = 33°. In right triangle NMP, angle NPM = 180° - (90° + 33°) = 57°. angle MPO = 57° - 33° = 24°.',
+ii) By the alternate segment theorem, angle MNP = angle MPQ = 33°. Angle MOP = angle MNP = 33° (same arc MP). In triangle MOP, angle MPO = 180° - 67° - 33° = 80°.',
     6
 ),
 (

@@ -16,6 +16,7 @@ from app.models.auth import (
     TokenResponse,
     UserProfileResponse,
     SubjectAddedResponse,
+    AccountDetailsResponse,
 )
 from app.utils.logger import logger
 
@@ -23,6 +24,17 @@ settings = get_settings()
 security = HTTPBearer()
 
 DEFAULT_TIER = "Beginner"
+
+# Every table that holds rows about one user. Answers go first because they refer to the attempts.
+USER_DATA_TABLES = (
+    "attempt_answers",
+    "seen_questions",
+    "sus_responses",
+    "app_events",
+    "practice_sessions",
+    "diagnostic_attempts",
+    "user_subjects",
+)
 
 
 def create_access_token(user_id: str, email: str, first_name: Optional[str] = None) -> str:
@@ -218,3 +230,56 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         full_name=first_name,
         created_at=datetime.now(timezone.utc).isoformat()
     )
+
+def get_account_details(user_id: str) -> AccountDetailsResponse:
+    """Reads the name and sign-up date from the sign-in account. The JWT does not hold them."""
+    try:
+        user = supabase_admin.auth.admin.get_user_by_id(user_id).user
+    except Exception as e:
+        logger.error(f"Could not load account details for {user_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not load your profile right now. Please try again."
+        )
+    meta = getattr(user, "user_metadata", None) or {}
+    created = user.created_at
+    return AccountDetailsResponse(
+        email=user.email or "",
+        full_name=meta.get("full_name") or meta.get("first_name") or "",
+        created_at=created.isoformat() if hasattr(created, "isoformat") else str(created),
+    )
+
+
+def delete_account(user_id: str, email: str, password: str) -> None:
+    """Deletes the user's records and then the sign-in account. The password is checked first."""
+    try:
+        signed_in = _get_auth_client().auth.sign_in_with_password({"email": email, "password": password})
+        verified = bool(signed_in.user) and str(signed_in.user.id) == str(user_id)
+    except httpx.HTTPError as e:
+        logger.error(f"Supabase Auth unreachable during account deletion for {user_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not check your password right now. Nothing was deleted."
+        )
+    except Exception:
+        verified = False
+
+    if not verified:
+        # 403 and not 401: the frontend signs the user out on a 401.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="That password is not correct. Nothing was deleted."
+        )
+
+    try:
+        for table in USER_DATA_TABLES:
+            supabase_admin.table(table).delete().eq("user_id", user_id).execute()
+        supabase_admin.auth.admin.delete_user(user_id)
+    except Exception as e:
+        # The sign-in account is removed last, so the user can still log in and try again.
+        logger.error(f"Account deletion stopped part-way for {user_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="We could not delete everything. Please try again."
+        )
+    logger.info(f"Deleted account {user_id} and its records")

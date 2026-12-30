@@ -13,6 +13,7 @@ import DiagnosticPage from "./pages/DiagnosticPage";
 import PracticePage from "./pages/PracticePage";
 import NotesPage from "./pages/NotesPage";
 import Paper2Page from "./pages/Paper2Page";
+import ProfilePage from "./pages/ProfilePage";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 
 function AppContent() {
@@ -74,6 +75,10 @@ function AppContent() {
     setRoute({ name: "paper2", subject });
   }, []);
 
+  const handleOpenProfile = useCallback(() => {
+    setRoute({ name: "profile" });
+  }, []);
+
   const handleExitToDashboard = useCallback(() => {
     setRoute({ name: "dashboard" });
   }, []);
@@ -124,6 +129,8 @@ function AppContent() {
           initialSubject={route.subject}
           onExit={handleExitToDashboard}
         />
+      ) : route.name === "profile" ? (
+        <ProfilePage onExit={handleExitToDashboard} onSignOut={handleSignOut} />
       ) : (
         <div>
           <nav className="top-nav-bar">
@@ -140,6 +147,13 @@ function AppContent() {
               onClick={() => handleOpenPaper2()}
             >
               📝 Paper 2 Practice
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleOpenProfile}
+            >
+              👤 Profile
             </button>
           </nav>
           <DashboardPage

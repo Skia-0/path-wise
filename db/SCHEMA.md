@@ -35,7 +35,8 @@ _Optional:_ `solution` (read by practice review if present) _(inferred)_.
 
 **practice_sessions**
 `id`, `user_id`, `subject`, `question_ids` (array), `shuffled_options` (json), `target_tier`,
-`status` (in_progress | completed), `score`, `completed_at`.
+`status` (in_progress | completed), `score`, `completed_at`, `questions_attempted`, `questions_correct`,
+`accuracy` (percentage of attempted questions that were correct; "I don't know" is not an attempt).
 
 **attempt_answers** — one row per student, attempt and question
 `id`, `user_id`, `attempt_id` (diagnostic attempt or practice session id), `question_id`,
@@ -57,3 +58,5 @@ _Optional:_ `solution` (read by practice review if present) _(inferred)_.
 **ai_content_cache** — stores AI output so the same request is not paid for twice
 `cache_key` (primary key), `content_type`, `payload` (json), `provider`, `created_at`.
 Keys look like `notes:<subject>:<topic>`, `eval:<question id>:<answer hash>`, `p2sol:<question id>`.
+
+A check constraint limits `content_type`. Since 28 December 2026 it also allows `paper2_solution`.

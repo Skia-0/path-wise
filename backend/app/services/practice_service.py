@@ -272,6 +272,22 @@ def _require_subject_ready(user_id: str, subject: str) -> Dict[str, Any]:
     return row
 
 
+def _save_session_summary(user_id: str, session_id: str, graded: Dict[str, Tuple[str, bool]]) -> None:
+    """
+    Stores the totals for a finished session. "I don't know" (E) does not count as an attempt.
+    A failure here is only logged, so it can never stop a student's result from being saved.
+    """
+    attempted = sum(1 for label, _ in graded.values() if label != "E")
+    correct = sum(1 for _, is_correct in graded.values() if is_correct)
+    accuracy = round((correct / attempted) * 100, 2) if attempted else 0.0
+    try:
+        supabase_admin.table("practice_sessions").update(
+            {"questions_attempted": attempted, "questions_correct": correct, "accuracy": accuracy}
+        ).eq("id", session_id).eq("user_id", user_id).execute()
+    except Exception as err:
+        logger.warning(f"Could not store the summary for practice session {session_id}: {err}")
+
+
 def start_practice(
     user_id: str,
     subject: str,
@@ -497,6 +513,8 @@ def submit_practice(
         for q_id, (label, is_correct) in graded.items():
             _save_attempt_answer(user_id, session_id, q_id, label, is_correct)
             _mark_seen(user_id, q_id, session["subject"])
+
+        _save_session_summary(user_id, session_id, graded)
 
         new_tier = get_tier_from_score(score)
         supabase_admin.table("user_subjects").update(
