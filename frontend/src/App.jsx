@@ -17,6 +17,7 @@ import ProfilePage from "./pages/ProfilePage";
 import ProgressPage from "./pages/ProgressPage";
 import LibraryPage from "./pages/LibraryPage";
 import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordPages";
+import AppShell from "./components/AppShell";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 
 /** Reads the token Supabase puts in the address when someone opens a password reset email. */
@@ -86,9 +87,6 @@ function AppContent() {
     setRoute((prev) => ({ name: "practice", subject, mode, run: (prev.run ?? 0) + 1 }));
   }, []);
 
-  const handleOpenProgress = useCallback(() => setRoute({ name: "progress" }), []);
-  const handleOpenLibrary = useCallback(() => setRoute({ name: "library" }), []);
-
   const handleOpenNotes = useCallback((subject = "Core Mathematics") => {
     setRoute({ name: "notes", subject });
   }, []);
@@ -97,8 +95,9 @@ function AppContent() {
     setRoute({ name: "paper2", subject });
   }, []);
 
-  const handleOpenProfile = useCallback(() => {
-    setRoute({ name: "profile" });
+  const handleNavigate = useCallback((name) => {
+    // Notes and Paper 2 open on Core Mathematics unless a subject is chosen.
+    setRoute({ name, subject: "Core Mathematics" });
   }, []);
 
   const handleExitToDashboard = useCallback(() => {
@@ -111,7 +110,7 @@ function AppContent() {
       {isServerWaking && (
         <div className="server-waking-banner" role="status">
           <span className="waking-spinner">⚡</span>
-          <span>Connecting to Path-Wise backend... (Waking up server)</span>
+          <span>Connecting to PathWise. This can take up to a minute.</span>
         </div>
       )}
 
@@ -153,66 +152,39 @@ function AppContent() {
           onExit={handleExitToDashboard}
           onRestart={() => handleStartPractice(route.subject, route.mode)}
         />
-      ) : route.name === "notes" ? (
-        <NotesPage
-          key={`notes-${route.subject}`}
-          initialSubject={route.subject}
-          onExit={handleExitToDashboard}
-        />
-      ) : route.name === "paper2" ? (
-        <Paper2Page
-          key={`paper2-${route.subject}`}
-          initialSubject={route.subject}
-          onExit={handleExitToDashboard}
-        />
-      ) : route.name === "progress" ? (
-        <ProgressPage
-          onExit={handleExitToDashboard}
-          onOpenNotes={handleOpenNotes}
-          onOpenPaper2={handleOpenPaper2}
-          onStartPractice={handleStartPractice}
-        />
-      ) : route.name === "library" ? (
-        <LibraryPage onExit={handleExitToDashboard} />
-      ) : route.name === "profile" ? (
-        <ProfilePage onExit={handleExitToDashboard} onSignOut={handleSignOut} />
       ) : (
-        <div>
-          <nav className="top-nav-bar">
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => handleOpenNotes()}
-            >
-              📖 Study Notes
-            </button>
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => handleOpenPaper2()}
-            >
-              📝 Paper 2 Practice
-            </button>
-            <button type="button" className="btn-ghost" onClick={handleOpenProgress}>
-              📈 Progress
-            </button>
-            <button type="button" className="btn-ghost" onClick={handleOpenLibrary}>
-              🔎 Search &amp; saved
-            </button>
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={handleOpenProfile}
-            >
-              👤 Profile
-            </button>
-          </nav>
-          <DashboardPage
-            onSignOut={handleSignOut}
-            onStartDiagnostic={handleStartDiagnostic}
-            onStartPractice={handleStartPractice}
-          />
-        </div>
+        <AppShell current={route.name} onNavigate={handleNavigate}>
+          {route.name === "notes" ? (
+            <NotesPage
+              key={`notes-${route.subject}`}
+              initialSubject={route.subject}
+              onExit={handleExitToDashboard}
+            />
+          ) : route.name === "paper2" ? (
+            <Paper2Page
+              key={`paper2-${route.subject}`}
+              initialSubject={route.subject}
+              onExit={handleExitToDashboard}
+            />
+          ) : route.name === "progress" ? (
+            <ProgressPage
+              onExit={handleExitToDashboard}
+              onOpenNotes={handleOpenNotes}
+              onOpenPaper2={handleOpenPaper2}
+              onStartPractice={handleStartPractice}
+            />
+          ) : route.name === "library" ? (
+            <LibraryPage onExit={handleExitToDashboard} />
+          ) : route.name === "profile" ? (
+            <ProfilePage onExit={handleExitToDashboard} onSignOut={handleSignOut} />
+          ) : (
+            <DashboardPage
+              onSignOut={handleSignOut}
+              onStartDiagnostic={handleStartDiagnostic}
+              onStartPractice={handleStartPractice}
+            />
+          )}
+        </AppShell>
       )}
     </div>
   );

@@ -86,7 +86,7 @@ export async function apiRequest(path, { method = "GET", body, auth = true } = {
     });
   } catch {
     throw new ApiError(
-      "Can't reach Path-Wise. Check your internet connection and try again.",
+      "Can't reach PathWise. Check your internet connection and try again.",
       0,
       null
     );
@@ -133,7 +133,7 @@ export async function downloadFile(path, filename) {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
   } catch {
-    throw new ApiError("Can't reach Path-Wise. Check your internet connection and try again.", 0, null);
+    throw new ApiError("Can't reach PathWise. Check your internet connection and try again.", 0, null);
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null);

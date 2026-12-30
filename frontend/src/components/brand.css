@@ -1,0 +1,9 @@
+.pw-brand { display: inline-flex; align-items: center; gap: 10px; }
+.pw-brand img { display: block; flex: none; }
+.pw-brand-name { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+.pw-brand-name span {
+  background: linear-gradient(90deg, #36bffa, #5a84ed 45%, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
