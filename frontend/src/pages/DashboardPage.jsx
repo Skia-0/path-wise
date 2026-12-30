@@ -391,7 +391,7 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
         >
           <div>
             <h4 style={{ margin: 0, color: "var(--text)", fontSize: "0.95rem" }}>
-              Help Us Evaluate Path-Wise
+              Help Us Evaluate PathWise
             </h4>
             <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: "0.825rem" }}>
               Take our 2-minute System Usability Scale (SUS) survey to support our study.

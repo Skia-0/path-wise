@@ -41,12 +41,17 @@ export function setTheme(value) {
   document.documentElement.dataset.theme = value;
 }
 
+function applyZoom(value) {
+  document.documentElement.style.zoom = value;
+  document.documentElement.style.setProperty("--zoom", value); // used where a height is a full screen
+}
+
 export function setTextSize(value) {
   writeSetting(SIZE_KEY, value);
-  document.documentElement.style.zoom = value;
+  applyZoom(value);
 }
 
 export function applySettings() {
   document.documentElement.dataset.theme = getTheme();
-  document.documentElement.style.zoom = getTextSize();
+  applyZoom(getTextSize());
 }

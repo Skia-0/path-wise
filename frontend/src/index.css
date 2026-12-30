@@ -51,7 +51,6 @@
 
 /* The gradient buttons are darker in the light theme, so their text is white. */
 :root[data-theme="light"] .btn-primary,
-:root[data-theme="light"] .brand-mark,
 :root[data-theme="light"] .dx-option--selected .dx-letter {
   color: #ffffff;
 }
@@ -182,17 +181,6 @@ body {
   to { transform: scale(1.2); opacity: 1; }
 }
 
-/* Header Top Navigation */
-.top-nav-bar {
-  padding: 12px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
 .text-muted {
   color: var(--text-muted);
 }
@@ -201,10 +189,6 @@ body {
 @media (max-width: 400px) {
   body {
     font-size: 14px;
-  }
-
-  .top-nav-bar {
-    padding: 10px 12px;
   }
 
   .btn-primary, .btn-ghost {
@@ -218,19 +202,6 @@ body {
   }
 }
 
-/* Phones: the top navigation wraps and its buttons share the row. */
-@media (max-width: 480px) {
-  .top-nav-bar {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .top-nav-bar > button {
-    flex: 1 1 140px;
-    min-width: 0;
-    white-space: normal;
-  }
-}
 
 /* Dark-theme shadows look heavy on a light background. */
 :root[data-theme="light"] :is(.dx-card, .auth-card, .subject-card, .confirm-dialog, .tour-card) {

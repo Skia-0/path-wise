@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { api, setToken, ApiError } from "../api/client";
+import Brand from "../components/Brand";
 import "./auth.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -136,10 +137,7 @@ function SignupPage({ onSignupSuccess, onGoToLogin }) {
     <div className="auth-page">
       <div className="auth-card auth-card--wide">
         <div className="brand">
-          <div className="brand-mark">PW</div>
-          <div className="brand-name">
-            Path-<span>Wise</span>
-          </div>
+          <Brand />
         </div>
 
         <h1 className="auth-title">Create your account</h1>

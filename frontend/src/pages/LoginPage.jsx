@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, setToken, ApiError } from "../api/client";
+import Brand from "../components/Brand";
 import "./auth.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,10 +46,7 @@ function LoginPage({ onLoginSuccess, onGoToSignup, onForgotPassword }) {
     <div className="auth-page">
       <div className="auth-card">
         <div className="brand">
-          <div className="brand-mark">PW</div>
-          <div className="brand-name">
-            Path-<span>Wise</span>
-          </div>
+          <Brand />
         </div>
 
         <h1 className="auth-title">Welcome back</h1>
@@ -113,7 +111,7 @@ function LoginPage({ onLoginSuccess, onGoToSignup, onForgotPassword }) {
         </p>
 
         <p className="switch-row">
-          New to Path-Wise?{" "}
+          New to PathWise?{" "}
           <button type="button" className="link-btn" onClick={onGoToSignup}>
             Create an account
           </button>

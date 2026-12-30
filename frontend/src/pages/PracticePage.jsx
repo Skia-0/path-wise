@@ -62,7 +62,7 @@ function formatClock(seconds) {
 }
 
 function shareLink(result) {
-  const text = `I scored ${Math.round(result.score)}% (${result.waec_grade}) in a ${result.subject} ${MODE_LABEL[result.mode].toLowerCase()} session on Path-Wise. Try it: ${window.location.origin}`;
+  const text = `I scored ${Math.round(result.score)}% (${result.waec_grade}) in a ${result.subject} ${MODE_LABEL[result.mode].toLowerCase()} session on PathWise. Try it: ${window.location.origin}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -591,7 +591,7 @@ export default function PracticePage({ subject, mode = "adaptive", onExit, onRes
             >
               <div>
                 <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text)", display: "block" }}>
-                  Rate your Path-Wise learning experience
+                  Rate your PathWise learning experience
                 </span>
                 <span style={{ fontSize: "0.775rem", color: "var(--text-muted)" }}>
                   10 short questions to support our Chapter 5 usability research.

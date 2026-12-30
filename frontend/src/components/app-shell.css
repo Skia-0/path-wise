@@ -1,0 +1,85 @@
+.shell {
+  --side: 232px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  min-height: calc(100vh / var(--zoom, 1));
+}
+.shell--narrow { --side: 72px; }
+
+.shell-side {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: calc(100vh / var(--zoom, 1));
+  padding: 16px 12px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--border);
+  background: var(--surface-solid);
+}
+.shell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px; padding-left: 6px; }
+.shell-side nav { display: grid; gap: 4px; }
+.shell-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shell-item, .shell-square {
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.shell-item { gap: 14px; width: 100%; min-height: 46px; padding: 0 13px; font-size: 15px; white-space: nowrap; }
+.shell-square { justify-content: center; flex: none; width: 40px; height: 40px; }
+.shell-item:hover, .shell-square:hover { background: rgba(148, 163, 184, 0.12); color: var(--text); }
+.shell-item[aria-current="page"] { background: rgba(90, 132, 237, 0.16); color: var(--text); font-weight: 600; }
+.shell-item[aria-current="page"] .shell-icon { color: var(--accent); }
+.shell-item:focus-visible, .shell-square:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.shell-top { display: none; }
+.shell-main { min-width: 0; }
+
+@media (min-width: 761px) {
+  .shell--narrow .shell-head { flex-direction: column; padding-left: 0; }
+  .shell--narrow .pw-brand-name, .shell--narrow .shell-item span { display: none; }
+}
+
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .shell-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-solid);
+  }
+  .shell-side {
+    position: fixed;
+    left: 0;
+    z-index: 40;
+    width: 264px;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  .shell--open .shell-side { transform: none; visibility: visible; }
+  .shell-shade { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.55); }
+  .shell-head .shell-square { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .shell-side { transition: none; } }
+
+/* Lets dialogs opened inside a page cover the menu and the top bar. */
+.shell .dash, .shell .p2-page, .shell .notes-page { z-index: auto; }

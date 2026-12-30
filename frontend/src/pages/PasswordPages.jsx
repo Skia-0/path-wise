@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { requestPasswordReset, resetPassword } from "../api/account";
+import Brand from "../components/Brand";
 import "./auth.css";
 
 const PASSWORD_HINT = "At least 8 characters, with a capital letter, a number and a symbol.";
@@ -8,6 +9,9 @@ function AuthCard({ title, subtitle, children }) {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        <div className="brand">
+          <Brand />
+        </div>
         <h1 className="auth-title">{title}</h1>
         <p className="auth-subtitle">{subtitle}</p>
         {children}

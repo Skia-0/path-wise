@@ -4,7 +4,7 @@ import "./walkthrough.css";
 const STEPS = [
   {
     title: "Start with a diagnostic",
-    text: "Answer 15 questions so Path-Wise can see which topics you know and which need work. If you don't know an answer, choose “I don't know”.",
+    text: "Answer 15 questions so PathWise can see which topics you know and which need work. If you don't know an answer, choose “I don't know”.",
   },
   {
     title: "Practise what you find hard",
