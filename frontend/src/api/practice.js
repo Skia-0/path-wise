@@ -1,7 +1,7 @@
 import { api } from "./client";
 
-export function startPractice(subject) {
-  return api.post("/practice/start", { subject, num_questions: 20 });
+export function startPractice(subject, mode = "adaptive") {
+  return api.post("/practice/start", { subject, num_questions: 20, mode });
 }
 
 export function autosavePracticeAnswer({ sessionId, questionId, selectedOption }) {

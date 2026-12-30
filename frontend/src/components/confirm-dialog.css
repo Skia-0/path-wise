@@ -8,7 +8,7 @@
   justify-content: center;
   padding: 16px;
   box-sizing: border-box;
-  background: rgba(7, 11, 20, 0.7);
+  background: rgb(var(--deep) / 0.7);
 }
 
 .confirm-dialog {
@@ -19,7 +19,7 @@
   box-sizing: border-box;
   padding: 24px;
   border-radius: 16px;
-  background: #0f172a;
+  background: var(--surface-solid);
   border: 1px solid var(--border);
   color: var(--text);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);

@@ -1,11 +1,12 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Literal, Optional
 from app.models.diagnostic import DiagnosticQuestionResponse, QuestionOption, AnswerSubmission, TopicBreakdown
 
 
 class PracticeStartRequest(BaseModel):
     subject: str  # "Core Mathematics" or "Elective Physics"
     num_questions: int = Field(default=20, ge=20, le=50)  # Minimum 20 enforced
+    mode: Literal["adaptive", "mock", "retry"] = "adaptive"
 
 
 class PracticeStartResponse(BaseModel):
@@ -15,6 +16,8 @@ class PracticeStartResponse(BaseModel):
     total_questions: int
     questions: List[DiagnosticQuestionResponse]
     saved_answers: List[AnswerSubmission] = []  # restores choices when resuming
+    mode: str = "adaptive"
+    seconds_left: Optional[int] = None  # only set for a timed mock
 
 
 class AutosaveAnswerRequest(BaseModel):
@@ -57,3 +60,4 @@ class PracticeSubmitResponse(BaseModel):
     completed_at: str
     topic_breakdown: List[TopicBreakdown]
     question_reviews: List[QuestionReviewItem] = []
+    mode: str = "adaptive"

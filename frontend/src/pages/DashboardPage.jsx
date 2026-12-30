@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import SusModal from "../components/SusModal";
 import { useConfirm } from "../components/confirm-context";
+import Walkthrough from "../components/Walkthrough";
+import { readSetting, TOUR_KEY, writeSetting } from "../settings";
 import "./dashboard.css";
 import "./add-subject.css";
 import "./subject-manage.css";
 
 const ALL_SUBJECTS = ["Core Mathematics", "Elective Physics"];
+const MOCK_MINUTES = { "Core Mathematics": 90, "Elective Physics": 75 };
 
 function firstName(me) {
   const first = (me?.first_name || "").trim();
@@ -35,6 +38,7 @@ function SubjectCard({
   removing,
   onStartDiagnostic,
   onStartPractice,
+  onStartMock,
   onRemove,
 }) {
   const state = subjectState(subject);
@@ -66,7 +70,7 @@ function SubjectCard({
               fontSize: "11px",
               textTransform: "uppercase",
               letterSpacing: "0.08em",
-              color: "var(--accent, #38bdf8)",
+              color: "var(--accent, var(--sky))",
               fontWeight: 700,
               display: "block",
               marginBottom: "10px",
@@ -83,7 +87,7 @@ function SubjectCard({
                     display: "flex",
                     justifyContent: "space-between",
                     fontSize: "12px",
-                    color: "#e2e8f0",
+                    color: "var(--text-soft)",
                     marginBottom: "4px",
                   }}
                 >
@@ -91,7 +95,7 @@ function SubjectCard({
                   <span
                     style={{
                       fontWeight: 700,
-                      color: t.percentage >= 60 ? "#4ade80" : "#f87171",
+                      color: t.percentage >= 60 ? "var(--success-text)" : "var(--danger)",
                     }}
                   >
                     {t.percentage}%
@@ -100,7 +104,7 @@ function SubjectCard({
                 <div
                   style={{
                     height: "7px",
-                    background: "rgba(15, 23, 42, 0.7)",
+                    background: "rgb(var(--panel) / 0.7)",
                     borderRadius: "999px",
                     overflow: "hidden",
                     border: "1px solid rgba(148, 163, 184, 0.2)",
@@ -112,8 +116,8 @@ function SubjectCard({
                       width: `${t.percentage}%`,
                       background:
                         t.percentage >= 60
-                          ? "linear-gradient(90deg, #22c55e, #4ade80)"
-                          : "linear-gradient(90deg, #ef4444, #f87171)",
+                          ? "linear-gradient(90deg, #22c55e, var(--success-text))"
+                          : "linear-gradient(90deg, #ef4444, var(--danger))",
                       borderRadius: "999px",
                       transition: "width 0.5s ease",
                     }}
@@ -168,6 +172,21 @@ function SubjectCard({
           <button type="button" className="btn-ghost" disabled>
             Practice
           </button>
+        )}
+
+        {canPractice && (
+          <div className="subject-more">
+            <button type="button" className="btn-ghost" onClick={() => onStartMock(subject)}>
+              {subject.has_open_mock ? "Continue mock" : "Timed mock"}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => onStartPractice(subject.subject, "retry")}
+            >
+              Retry wrong answers
+            </button>
+          </div>
         )}
       </div>
 
@@ -253,6 +272,7 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
   // SUS Evaluation state
   const [showSusModal, setShowSusModal] = useState(false);
   const [susStatus, setSusStatus] = useState(null);
+  const [showTour, setShowTour] = useState(() => readSetting(TOUR_KEY, "") !== "1");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -300,6 +320,19 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
+
+  async function handleStartMock(subject) {
+    if (!subject.has_open_mock) {
+      const minutes = MOCK_MINUTES[subject.subject];
+      const ready = await confirm({
+        title: `Start a ${subject.subject} mock?`,
+        message: `50 questions in ${minutes} minutes, like the real objective paper. The clock keeps running if you leave.`,
+        confirmLabel: "Start mock",
+      });
+      if (!ready) return;
+    }
+    onStartPractice(subject.subject, "mock");
+  }
 
   async function handleRemove(subjectName) {
     const confirmed = await confirm({
@@ -357,10 +390,10 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
           }}
         >
           <div>
-            <h4 style={{ margin: 0, color: "#f8fafc", fontSize: "0.95rem" }}>
+            <h4 style={{ margin: 0, color: "var(--text)", fontSize: "0.95rem" }}>
               Help Us Evaluate Path-Wise
             </h4>
-            <p style={{ margin: "4px 0 0", color: "#94a3b8", fontSize: "0.825rem" }}>
+            <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: "0.825rem" }}>
               Take our 2-minute System Usability Scale (SUS) survey to support our study.
             </p>
           </div>
@@ -413,6 +446,7 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
               removing={removing === s.subject}
               onStartDiagnostic={onStartDiagnostic}
               onStartPractice={onStartPractice}
+              onStartMock={handleStartMock}
               onRemove={handleRemove}
             />
           ))}
@@ -425,6 +459,15 @@ export default function DashboardPage({ onSignOut, onStartDiagnostic, onStartPra
 
       {subjects && missingSubjects.length > 0 && (
         <AddSubjectPanel missingSubjects={missingSubjects} onAdded={load} />
+      )}
+
+      {showTour && me && (
+        <Walkthrough
+          onDone={() => {
+            writeSetting(TOUR_KEY, "1");
+            setShowTour(false);
+          }}
+        />
       )}
 
       {/* SUS Evaluation Modal */}

@@ -23,6 +23,7 @@ def handle_start_practice(
         user_id=current_user.id,
         subject=payload.subject,
         num_questions=payload.num_questions,
+        mode=payload.mode,
     )
 
 

@@ -24,7 +24,7 @@
   grid-template-columns: 1fr 1fr auto;
   gap: 16px;
   align-items: end;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgb(var(--panel) / 0.6);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 20px;
@@ -51,7 +51,7 @@
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: rgba(7, 11, 20, 0.8);
+  background: rgb(var(--deep) / 0.8);
   color: var(--text);
   font: inherit;
   outline: none;
@@ -68,7 +68,7 @@
 
 .notes-card {
   padding: 28px 32px;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgb(var(--panel) / 0.65);
   border: 1px solid var(--border);
   border-radius: 20px;
   backdrop-filter: blur(16px);
@@ -99,7 +99,7 @@
   border-radius: 999px;
   background: rgba(139, 92, 246, 0.18);
   border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #c084fc;
+  color: var(--violet);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -130,7 +130,7 @@
 .note-chip--subject {
   background: rgba(168, 85, 247, 0.15);
   border-color: rgba(168, 85, 247, 0.35);
-  color: #c084fc;
+  color: var(--violet);
 }
 
 .note-chip--paper {
@@ -142,7 +142,7 @@
 .note-chip--yield {
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.35);
-  color: #fbbf24;
+  color: var(--warn);
 }
 
 .note-section {
@@ -161,7 +161,7 @@
 .note-section--overview {
   padding: 16px 18px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(15, 23, 42, 0.5));
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgb(var(--panel) / 0.5));
   border: 1px solid rgba(34, 211, 238, 0.22);
   border-left: 4px solid #22d3ee;
 }
@@ -170,7 +170,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
-  color: #e2e8f0;
+  color: var(--text-soft);
 }
 
 /* Definitions grid */
@@ -183,7 +183,7 @@
 .note-def-card {
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(7, 11, 20, 0.55);
+  background: rgb(var(--deep) / 0.55);
   border: 1px solid rgba(148, 163, 184, 0.18);
   display: flex;
   flex-direction: column;
@@ -203,7 +203,7 @@
   padding: 3px 10px;
   border-radius: 6px;
   background: rgba(34, 211, 238, 0.14);
-  color: #67e8f9;
+  color: var(--sky);
   border: 1px solid rgba(34, 211, 238, 0.28);
 }
 
@@ -211,7 +211,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #cbd5e1;
+  color: var(--text-soft);
 }
 
 /* Formulas */
@@ -232,13 +232,13 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #a7f3d0;
+  color: var(--success-text);
 }
 
 .note-formula-box {
   padding: 14px 16px;
   border-radius: 10px;
-  background: rgba(7, 11, 20, 0.75);
+  background: rgb(var(--deep) / 0.75);
   border: 1px solid rgba(34, 211, 238, 0.28);
   font-family: "Fira Code", ui-monospace, monospace, sans-serif;
   color: #22d3ee;
@@ -264,7 +264,7 @@
 .note-trap-card {
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(7, 11, 20, 0.55);
+  background: rgb(var(--deep) / 0.55);
   border: 1px solid rgba(245, 158, 11, 0.25);
   border-left: 4px solid #f59e0b;
   display: flex;
@@ -287,21 +287,21 @@
   padding: 3px 8px;
   border-radius: 4px;
   background: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
+  color: var(--warn);
 }
 
 .note-trap-title {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #fef3c7;
+  color: var(--warn-text);
 }
 
 .note-trap-body {
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #fde68a;
+  color: var(--warn-text);
 }
 
 /* Tips timeline */
@@ -327,7 +327,7 @@
   align-items: flex-start;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(7, 11, 20, 0.45);
+  background: rgb(var(--deep) / 0.45);
   border: 1px solid rgba(148, 163, 184, 0.12);
 }
 
@@ -342,7 +342,7 @@
   font-size: 13px;
   font-weight: 800;
   color: #0f172a;
-  background: linear-gradient(135deg, #22d3ee, #818cf8);
+  background: linear-gradient(135deg, #22d3ee, var(--violet));
 }
 
 .note-tip-content {
@@ -356,14 +356,14 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #e9d5ff;
+  color: var(--violet-text);
 }
 
 .note-tip-body {
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #e2e8f0;
+  color: var(--text-soft);
 }
 
 /* History + empty */
@@ -392,7 +392,7 @@
   padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.5);
+  background: rgb(var(--panel) / 0.5);
   color: var(--text);
   font-size: 13px;
   cursor: pointer;
@@ -415,7 +415,7 @@
   border-radius: 12px;
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fde68a;
+  color: var(--warn-text);
   font-size: 14px;
 }
 

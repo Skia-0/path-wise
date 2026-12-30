@@ -16,6 +16,7 @@ def api(monkeypatch):
     stub = types.ModuleType("supabase")
     stub.create_client = lambda url, key: types.SimpleNamespace(table=lambda name: None)
     stub.Client = object
+    stub.ClientOptions = lambda **kwargs: kwargs
     monkeypatch.setitem(sys.modules, "supabase", stub)
     for name in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
         monkeypatch.delitem(sys.modules, name, raising=False)

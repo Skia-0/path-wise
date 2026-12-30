@@ -6,10 +6,11 @@ import {
   autosaveDiagnosticAnswer,
   submitDiagnostic,
 } from "../api/diagnostic";
+import MathText from "../components/MathText";
+import QuestionDiagram from "../components/QuestionDiagram";
+import { useQuestionKeys } from "../components/useQuestionKeys";
 import "./diagnostic.css";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
-const DIAGRAM_BUCKET = "question-diagrams";
 
 const SAVE_LABEL = {
   idle: "",
@@ -18,52 +19,12 @@ const SAVE_LABEL = {
   failed: "Not saved to server",
 };
 
-function diagramSrc(path) {
-  if (!path || !SUPABASE_URL) return null;
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${DIAGRAM_BUCKET}/${encoded}`;
-}
-
 function describeError(err) {
   if (err instanceof ApiError && err.status === 410) {
     return "This diagnostic expired after 14 days of inactivity. Go back and start a new one.";
   }
   if (err instanceof ApiError && err.message) return err.message;
   return "Something went wrong. Please try again.";
-}
-
-function Diagram({ path }) {
-  const [failed, setFailed] = useState(false);
-  if (!path) return null;
-
-  const src = diagramSrc(path);
-  if (!src || failed) {
-    return <div className="dx-diagram-missing">Diagram unavailable</div>;
-  }
-  return (
-    <a
-      href={src}
-      target="_blank"
-      rel="noreferrer"
-      title="Open the diagram at full size"
-      style={{ display: "block", textAlign: "center", marginBottom: "16px" }}
-    >
-      <img
-        className="dx-diagram"
-        src={src}
-        alt="Question diagram. Click to open at full size."
-        onError={() => setFailed(true)}
-        style={{
-          display: "inline-block",
-          maxHeight: "220px",
-          maxWidth: "100%",
-          width: "auto",
-          height: "auto",
-          objectFit: "contain",
-        }}
-      />
-    </a>
-  );
 }
 
 function TopBar({ subject, onExit, right }) {
@@ -206,6 +167,13 @@ export default function DiagnosticPage({ subject, onExit }) {
     }
   };
 
+  useQuestionKeys({
+    enabled: phase === "active",
+    onChoose: choose,
+    onPrevious: () => setIndex((i) => Math.max(0, i - 1)),
+    onNext: () => setIndex((i) => Math.min(total - 1, i + 1)),
+  });
+
   if (phase === "loading") {
     return (
       <main className="dx-page">
@@ -315,8 +283,8 @@ export default function DiagnosticPage({ subject, onExit }) {
       {current && (
         <section key={current.id} className="dx-card dx-question">
           <div className="dx-chip">{current.topic_name}</div>
-          <p className="dx-qtext">{current.question_text}</p>
-          <Diagram path={current.diagram_url} />
+          <p className="dx-qtext"><MathText>{current.question_text}</MathText></p>
+          <QuestionDiagram path={current.diagram_url} />
 
           <div className="dx-options">
             {current.options.map((opt) => {
@@ -331,13 +299,15 @@ export default function DiagnosticPage({ subject, onExit }) {
                   aria-pressed={isSelected}
                 >
                   <span className="dx-letter">{opt.label}</span>
-                  <span className="dx-option-text">{opt.text}</span>
+                  <span className="dx-option-text"><MathText>{opt.text}</MathText></span>
                 </button>
               );
             })}
           </div>
         </section>
       )}
+
+      <p className="dx-keys">Keyboard: A to E to answer, ← and → to move.</p>
 
       <nav className="dx-nav">
         <button

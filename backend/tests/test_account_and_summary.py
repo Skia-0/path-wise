@@ -69,6 +69,7 @@ def env(monkeypatch):
     stub = types.ModuleType("supabase")
     stub.create_client = lambda url, key: fake
     stub.Client = object
+    stub.ClientOptions = lambda **kwargs: kwargs
     monkeypatch.setitem(sys.modules, "supabase", stub)
     for name in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
         monkeypatch.delitem(sys.modules, name, raising=False)
@@ -90,7 +91,8 @@ def _delete(env, password):
 
 def test_profile_shows_the_stored_name_and_join_date(env):
     body = env.client.get("/api/v1/auth/profile").json()
-    assert body == {"email": "ama.test@gmail.com", "full_name": "Ama Mensah", "created_at": "2026-12-24T10:00:00Z"}
+    assert body == {"email": "ama.test@gmail.com", "full_name": "Ama Mensah", "created_at": "2026-12-24T10:00:00Z",
+                    "is_researcher": False}
 
 
 def test_wrong_password_deletes_nothing(env):

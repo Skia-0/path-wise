@@ -21,6 +21,7 @@ class SubjectStatus(BaseModel):
     diagnostic_completed: bool
     has_open_diagnostic: bool  # started, not submitted, not expired: "Continue" for the diagnostic
     has_open_practice: bool    # started, not submitted: "Continue" for practice
+    has_open_mock: bool = False
 
 
 class DashboardSubjectsResponse(BaseModel):
@@ -70,7 +71,7 @@ def get_subjects(current_user: UserProfileResponse = Depends(get_current_user)):
         )
         open_practice_resp = (
             supabase.table("practice_sessions")
-            .select("subject")
+            .select("*")
             .eq("user_id", current_user.id)
             .eq("status", "in_progress")
             .execute()
@@ -87,8 +88,8 @@ def get_subjects(current_user: UserProfileResponse = Depends(get_current_user)):
         for row in (open_diag_resp.data or [])
         if _is_live(row)
     }
-    open_practice_subjects = {
-        row.get("subject")
+    open_practice = {
+        (row.get("subject"), row.get("mode") or "adaptive")
         for row in (open_practice_resp.data or [])
     }
 
@@ -100,7 +101,8 @@ def get_subjects(current_user: UserProfileResponse = Depends(get_current_user)):
             current_tier=row.get("current_tier") or DEFAULT_TIER,
             diagnostic_completed=bool(row.get("diagnostic_completed")),
             has_open_diagnostic=(row.get("subject") in open_diagnostic_subjects),
-            has_open_practice=(row.get("subject") in open_practice_subjects),
+            has_open_practice=((row.get("subject"), "adaptive") in open_practice),
+            has_open_mock=((row.get("subject"), "mock") in open_practice),
         )
         for row in visible_rows
     ]

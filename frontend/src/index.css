@@ -3,11 +3,57 @@
   --accent: #22d3ee;
   --accent-2: #8b5cf6;
   --success: #34d399;
+  --success-text: #4ade80;
   --danger: #f87171;
+  --danger-text: #fecaca;
+  --warn: #fbbf24;
+  --warn-text: #fde68a;
+  --sky: #38bdf8;
+  --violet: #c084fc;
+  --violet-text: #e9d5ff;
   --text: #f1f5f9;
+  --text-soft: #e2e8f0;
   --text-muted: #94a3b8;
   --border: rgba(148, 163, 184, 0.18);
+  /* Red, green and blue values, used as rgb(var(--panel) / 0.6) */
+  --panel: 15 23 42;
+  --panel-2: 30 41 59;
+  --deep: 7 11 20;
+  --field: #0b1120;
+  --surface-solid: #0f172a;
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f6fb;
+  --accent: #0e7490;
+  --accent-2: #6d28d9;
+  --success: #047857;
+  --success-text: #15803d;
+  --danger: #c81e1e;
+  --danger-text: #991b1b;
+  --warn: #a16207;
+  --warn-text: #854d0e;
+  --sky: #0369a1;
+  --violet: #7e22ce;
+  --violet-text: #581c87;
+  --text: #0f172a;
+  --text-soft: #1e293b;
+  --text-muted: #526077;
+  --border: rgba(71, 85, 105, 0.28);
+  --panel: 255 255 255;
+  --panel-2: 241 245 249;
+  --deep: 255 255 255;
+  --field: #ffffff;
+  --surface-solid: #ffffff;
+  color-scheme: light;
+}
+
+/* The gradient buttons are darker in the light theme, so their text is white. */
+:root[data-theme="light"] .btn-primary,
+:root[data-theme="light"] .brand-mark,
+:root[data-theme="light"] .dx-option--selected .dx-letter {
+  color: #ffffff;
 }
 
 body {
@@ -83,7 +129,7 @@ body {
   border-radius: 12px;
   background: rgba(248, 113, 113, 0.12);
   border: 1px solid rgba(248, 113, 113, 0.35);
-  color: #fecaca;
+  color: var(--danger-text);
   font-size: 14px;
 }
 
@@ -184,4 +230,9 @@ body {
     min-width: 0;
     white-space: normal;
   }
+}
+
+/* Dark-theme shadows look heavy on a light background. */
+:root[data-theme="light"] :is(.dx-card, .auth-card, .subject-card, .confirm-dialog, .tour-card) {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
 }

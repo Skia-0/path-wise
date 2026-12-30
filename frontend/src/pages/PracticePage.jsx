@@ -1,12 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { ApiError } from "../api/client";
 import { useConfirm } from "../components/confirm-context";
 import { startPractice, autosavePracticeAnswer, submitPractice } from "../api/practice";
+import { fetchBookmarkIds } from "../api/learn";
 import SusModal from "../components/SusModal";
+import MathText from "../components/MathText";
+import QuestionDiagram from "../components/QuestionDiagram";
+import QuestionTools from "../components/QuestionTools";
+import { useQuestionKeys } from "../components/useQuestionKeys";
 import "./diagnostic.css";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
-const DIAGRAM_BUCKET = "question-diagrams";
+
+const MODE_LABEL = {
+  adaptive: "Practice",
+  mock: "Mock exam",
+  retry: "Retry wrong answers",
+};
 
 const SAVE_LABEL = {
   idle: "",
@@ -46,10 +55,15 @@ function clearLocalBackup(sessionId) {
   }
 }
 
-function diagramSrc(path) {
-  if (!path || !SUPABASE_URL) return null;
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${DIAGRAM_BUCKET}/${encoded}`;
+function formatClock(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function shareLink(result) {
+  const text = `I scored ${Math.round(result.score)}% (${result.waec_grade}) in a ${result.subject} ${MODE_LABEL[result.mode].toLowerCase()} session on Path-Wise. Try it: ${window.location.origin}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 function describeError(err) {
@@ -57,47 +71,13 @@ function describeError(err) {
   return "Something went wrong. Please try again.";
 }
 
-function Diagram({ path }) {
-  const [failed, setFailed] = useState(false);
-  if (!path) return null;
-
-  const src = diagramSrc(path);
-  if (!src || failed) {
-    return <div className="dx-diagram-missing">Diagram unavailable</div>;
-  }
-  return (
-    <a
-      href={src}
-      target="_blank"
-      rel="noreferrer"
-      title="Open the diagram at full size"
-      style={{ display: "block", textAlign: "center", marginBottom: "16px" }}
-    >
-      <img
-        className="dx-diagram"
-        src={src}
-        alt="Question diagram. Click to open at full size."
-        onError={() => setFailed(true)}
-        style={{
-          display: "inline-block",
-          maxHeight: "220px",
-          maxWidth: "100%",
-          width: "auto",
-          height: "auto",
-          objectFit: "contain",
-        }}
-      />
-    </a>
-  );
-}
-
-function TopBar({ subject, onExit, right }) {
+function TopBar({ subject, mode, onExit, right }) {
   return (
     <header className="dx-topbar">
       <button type="button" className="btn-ghost dx-exit" onClick={onExit}>
         ← Dashboard
       </button>
-      <div className="dx-subject">{subject} · Practice</div>
+      <div className="dx-subject">{subject} · {MODE_LABEL[mode]}</div>
       <div className="dx-right">{right}</div>
     </header>
   );
@@ -114,7 +94,7 @@ function ScoreRing({ score }) {
   );
 }
 
-export default function PracticePage({ subject, onExit }) {
+export default function PracticePage({ subject, mode = "adaptive", onExit, onRestart }) {
   const confirm = useConfirm();
   const [phase, setPhase] = useState("loading"); // loading | active | submitting | results | error
   const [session, setSession] = useState(null);
@@ -132,6 +112,11 @@ export default function PracticePage({ subject, onExit }) {
   const [showSusModal, setShowSusModal] = useState(false);
   const [susSubmitted, setSusSubmitted] = useState(false);
 
+  const [savedIds, setSavedIds] = useState(() => new Set());
+  const [deadline, setDeadline] = useState(null); // when a mock ends, in milliseconds
+  const [secondsLeft, setSecondsLeft] = useState(null);
+  const [timeUp, setTimeUp] = useState(false);
+
   const questions = session?.questions ?? [];
   const total = questions.length;
   const current = questions[index];
@@ -146,7 +131,7 @@ export default function PracticePage({ subject, onExit }) {
     setLoadError("");
     setNotice("");
     try {
-      const data = await startPractice(subject);
+      const data = await startPractice(subject, mode);
       const questionList = data.questions ?? [];
 
       // 1. Restore answers saved on server
@@ -176,20 +161,40 @@ export default function PracticePage({ subject, onExit }) {
       setAnswers(restored);
       setIndex(startIndex);
       setSaveState("idle");
+      if (data.seconds_left != null) {
+        setSecondsLeft(data.seconds_left);
+        setDeadline(Date.now() + data.seconds_left * 1000);
+      }
       setPhase("active");
     } catch (err) {
       setLoadError(describeError(err));
       setPhase("error");
     }
-  }, [subject]);
+  }, [subject, mode]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-time fetch; state is only set after the await
     load();
   }, [load]);
 
+  useEffect(() => {
+    // The page works without this. Questions then simply show as not saved.
+    fetchBookmarkIds()
+      .then((ids) => setSavedIds(new Set(ids)))
+      .catch(() => {});
+  }, []);
+
+  const changeSaved = (questionId, saved) => {
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (saved) next.add(questionId);
+      else next.delete(questionId);
+      return next;
+    });
+  };
+
   const choose = async (label) => {
-    if (!current || phase !== "active") return;
+    if (!current || phase !== "active" || timeUp) return;
     const questionId = current.id;
     const sessionId = session.session_id;
 
@@ -223,7 +228,10 @@ export default function PracticePage({ subject, onExit }) {
       });
       if (!ok) return;
     }
+    await finish();
+  };
 
+  const finish = async () => {
     const payload = questions
       .filter((q) => answers[q.id])
       .map((q) => ({ question_id: q.id, selected_option: answers[q.id] }));
@@ -236,6 +244,7 @@ export default function PracticePage({ subject, onExit }) {
         answers: payload,
       });
       clearLocalBackup(session.session_id);
+      setDeadline(null);
       setResult(data);
       setPhase("results");
     } catch (err) {
@@ -244,10 +253,34 @@ export default function PracticePage({ subject, onExit }) {
     }
   };
 
+  const handleTick = useEffectEvent(() => {
+    const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    setSecondsLeft(left);
+    if (left === 0 && phase === "active") {
+      // Stop the clock first, so a failed submit is not repeated every second.
+      setDeadline(null);
+      setTimeUp(true);
+      finish();
+    }
+  });
+
+  useEffect(() => {
+    if (deadline === null) return undefined;
+    const timer = setInterval(() => handleTick(), 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  useQuestionKeys({
+    enabled: phase === "active",
+    onChoose: choose,
+    onPrevious: () => setIndex((i) => Math.max(0, i - 1)),
+    onNext: () => setIndex((i) => Math.min(total - 1, i + 1)),
+  });
+
   if (phase === "loading") {
     return (
       <main className="dx-page">
-        <TopBar subject={subject} onExit={onExit} />
+        <TopBar subject={subject} mode={mode} onExit={onExit} />
         <section className="dx-card dx-loading">
           <div className="dx-skel dx-skel--title" />
           <div className="dx-skel" />
@@ -261,9 +294,9 @@ export default function PracticePage({ subject, onExit }) {
   if (phase === "error") {
     return (
       <main className="dx-page">
-        <TopBar subject={subject} onExit={onExit} />
+        <TopBar subject={subject} mode={mode} onExit={onExit} />
         <section className="dx-card dx-center">
-          <h2>Couldn't start practice</h2>
+          <h2>{mode === "retry" ? "Nothing to retry" : "Couldn't start practice"}</h2>
           <p className="dx-muted">{loadError}</p>
           <div className="dx-actions">
             <button type="button" className="btn-primary" onClick={load}>
@@ -291,22 +324,24 @@ export default function PracticePage({ subject, onExit }) {
 
     return (
       <main className="dx-page">
-        <TopBar subject={subject} onExit={onExit} />
+        <TopBar subject={subject} mode={mode} onExit={onExit} />
         <section className="dx-card dx-results">
-          <p className="dx-eyebrow">Practice complete</p>
+          <p className="dx-eyebrow">{timeUp ? "Time is up" : `${MODE_LABEL[mode]} complete`}</p>
           <h2>{result.subject}</h2>
 
           <div className="dx-result-top">
             <ScoreRing score={result.score} />
             <div className="dx-result-meta">
               <div>
-                <span className="dx-label">Tier now</span>
+                <span className="dx-label">{mode === "adaptive" ? "Tier now" : "Your tier"}</span>
                 <span className="dx-tier">{result.new_tier}</span>
               </div>
-              <div>
-                <span className="dx-label">Started at</span>
-                <span>{result.target_tier}</span>
-              </div>
+              {mode === "adaptive" && (
+                <div>
+                  <span className="dx-label">Started at</span>
+                  <span>{result.target_tier}</span>
+                </div>
+              )}
               <div>
                 <span className="dx-label">WAEC grade</span>
                 <span className="dx-grade">{result.waec_grade}</span>
@@ -329,10 +364,10 @@ export default function PracticePage({ subject, onExit }) {
                 borderRadius: "12px",
               }}
             >
-              <h4 style={{ margin: "0 0 6px", color: "#fca5a5", fontSize: "0.95rem" }}>
+              <h4 style={{ margin: "0 0 6px", color: "var(--danger-text)", fontSize: "0.95rem" }}>
                 ⚠️ Study Path Revision Needed
               </h4>
-              <p style={{ margin: "0 0 12px", color: "#e2e8f0", fontSize: "0.825rem", lineHeight: 1.4 }}>
+              <p style={{ margin: "0 0 12px", color: "var(--text-soft)", fontSize: "0.825rem", lineHeight: 1.4 }}>
                 You scored under 60% in the following topic(s). Review the AI explanations below or access AI Study Notes from your dashboard.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
@@ -345,7 +380,7 @@ export default function PracticePage({ subject, onExit }) {
                       borderRadius: "6px",
                       background: "rgba(239, 68, 68, 0.2)",
                       border: "1px solid rgba(239, 68, 68, 0.4)",
-                      color: "#fecdd3",
+                      color: "var(--danger-text)",
                       fontWeight: 600,
                     }}
                   >
@@ -395,7 +430,7 @@ export default function PracticePage({ subject, onExit }) {
                       fontSize: "12px",
                       padding: "4px 10px",
                       background: reviewFilter === "all" ? "rgba(56, 189, 248, 0.2)" : undefined,
-                      borderColor: reviewFilter === "all" ? "#38bdf8" : undefined,
+                      borderColor: reviewFilter === "all" ? "var(--sky)" : undefined,
                     }}
                     onClick={() => setReviewFilter("all")}
                   >
@@ -435,7 +470,7 @@ export default function PracticePage({ subject, onExit }) {
                   <div
                     key={q.question_id || idx}
                     style={{
-                      background: "rgba(15, 23, 42, 0.6)",
+                      background: "rgb(var(--panel) / 0.6)",
                       border: `1px solid ${q.is_correct ? "rgba(34, 197, 94, 0.3)" : "rgba(239, 68, 68, 0.3)"}`,
                       borderRadius: "12px",
                       padding: "18px",
@@ -447,7 +482,7 @@ export default function PracticePage({ subject, onExit }) {
                         style={{
                           fontSize: "12px",
                           fontWeight: 700,
-                          color: q.is_correct ? "#4ade80" : "#f87171",
+                          color: q.is_correct ? "var(--success-text)" : "var(--danger)",
                           padding: "2px 8px",
                           borderRadius: "4px",
                           background: q.is_correct ? "rgba(34, 197, 94, 0.15)" : "rgba(239, 68, 68, 0.15)",
@@ -457,11 +492,11 @@ export default function PracticePage({ subject, onExit }) {
                       </span>
                     </div>
 
-                    <p style={{ color: "#f8fafc", fontSize: "0.95rem", fontWeight: 500, margin: "0 0 12px" }}>
-                      {idx + 1}. {q.question_text}
+                    <p style={{ color: "var(--text)", fontSize: "0.95rem", fontWeight: 500, margin: "0 0 12px" }}>
+                      {idx + 1}. <MathText>{q.question_text}</MathText>
                     </p>
 
-                    <Diagram path={q.diagram_url} />
+                    <QuestionDiagram path={q.diagram_url} />
 
                     <div style={{ display: "grid", gap: "8px", marginBottom: "14px" }}>
                       {q.options.map((opt) => {
@@ -474,33 +509,33 @@ export default function PracticePage({ subject, onExit }) {
                           gap: "10px",
                           padding: "10px 12px",
                           borderRadius: "8px",
-                          background: "rgba(30, 41, 59, 0.5)",
+                          background: "rgb(var(--panel-2) / 0.5)",
                           border: "1px solid rgba(148, 163, 184, 0.15)",
-                          color: "#cbd5e1",
+                          color: "var(--text-soft)",
                           fontSize: "0.875rem",
                         };
 
                         if (isCorrectChoice) {
                           style.background = "rgba(34, 197, 94, 0.18)";
                           style.borderColor = "#22c55e";
-                          style.color = "#f8fafc";
+                          style.color = "var(--text)";
                         } else if (isUserChoice && !q.is_correct) {
                           style.background = "rgba(239, 68, 68, 0.18)";
                           style.borderColor = "#ef4444";
-                          style.color = "#f8fafc";
+                          style.color = "var(--text)";
                         }
 
                         return (
                           <div key={opt.label} style={style}>
                             <strong style={{ minWidth: "20px" }}>{opt.label}.</strong>
-                            <span style={{ flex: 1 }}>{opt.text}</span>
+                            <span style={{ flex: 1 }}><MathText>{opt.text}</MathText></span>
                             {isUserChoice && (
                               <span style={{ fontSize: "11px", fontWeight: 600, opacity: 0.9 }}>
                                 {q.is_correct ? "(Your Choice - Correct)" : "(Your Choice)"}
                               </span>
                             )}
                             {!isUserChoice && isCorrectChoice && (
-                              <span style={{ fontSize: "11px", fontWeight: 600, color: "#4ade80" }}>
+                              <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--success-text)" }}>
                                 (Correct Answer)
                               </span>
                             )}
@@ -512,18 +547,25 @@ export default function PracticePage({ subject, onExit }) {
                     {/* Step-by-Step WAEC Explanation Box */}
                     <div
                       style={{
-                        background: "rgba(30, 41, 59, 0.8)",
-                        borderLeft: "3px solid #38bdf8",
+                        background: "rgb(var(--panel-2) / 0.8)",
+                        borderLeft: "3px solid var(--sky)",
                         borderRadius: "0 8px 8px 0",
                         padding: "12px 14px",
                         fontSize: "0.85rem",
-                        color: "#94a3b8",
+                        color: "var(--text-muted)",
                       }}
                     >
-                      <strong style={{ color: "#38bdf8", display: "block", marginBottom: "4px" }}>
+                      <strong style={{ color: "var(--sky)", display: "block", marginBottom: "4px" }}>
                         Step-by-Step WAEC Solution:
                       </strong>
-                      <p style={{ margin: 0, lineHeight: 1.5, color: "#e2e8f0" }}>{q.explanation}</p>
+                      <p style={{ margin: 0, lineHeight: 1.5, color: "var(--text-soft)" }}><MathText>{q.explanation}</MathText></p>
+                    </div>
+                    <div style={{ marginTop: "10px" }}>
+                      <QuestionTools
+                        questionId={q.question_id}
+                        saved={savedIds.has(q.question_id)}
+                        onSavedChange={changeSaved}
+                      />
                     </div>
                   </div>
                 ))}
@@ -548,10 +590,10 @@ export default function PracticePage({ subject, onExit }) {
               }}
             >
               <div>
-                <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#f8fafc", display: "block" }}>
+                <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text)", display: "block" }}>
                   Rate your Path-Wise learning experience
                 </span>
-                <span style={{ fontSize: "0.775rem", color: "#94a3b8" }}>
+                <span style={{ fontSize: "0.775rem", color: "var(--text-muted)" }}>
                   10 short questions to support our Chapter 5 usability research.
                 </span>
               </div>
@@ -567,7 +609,13 @@ export default function PracticePage({ subject, onExit }) {
           )}
 
           <div className="dx-actions" style={{ marginTop: "24px" }}>
-            <button type="button" className="btn-primary" onClick={onExit}>
+            <button type="button" className="btn-primary" onClick={onRestart}>
+              {mode === "mock" ? "Take another mock" : "Practise again"}
+            </button>
+            <a className="btn-ghost dx-share" href={shareLink(result)} target="_blank" rel="noreferrer">
+              Share on WhatsApp
+            </a>
+            <button type="button" className="btn-ghost" onClick={onExit}>
               Back to dashboard
             </button>
           </div>
@@ -586,8 +634,22 @@ export default function PracticePage({ subject, onExit }) {
     <main className="dx-page">
       <TopBar
         subject={subject}
+        mode={mode}
         onExit={onExit}
-        right={<span className={`dx-save dx-save--${saveState}`}>{SAVE_LABEL[saveState]}</span>}
+        right={
+          <>
+            <span className={`dx-save dx-save--${saveState}`}>{SAVE_LABEL[saveState]}</span>
+            {secondsLeft !== null && (
+              <span
+                className={`dx-clock${secondsLeft <= 300 ? " dx-clock--low" : ""}`}
+                role="timer"
+                aria-label="Time left"
+              >
+                {formatClock(secondsLeft)}
+              </span>
+            )}
+          </>
+        }
       />
 
       <div className="dx-progress">
@@ -605,8 +667,8 @@ export default function PracticePage({ subject, onExit }) {
       {current && (
         <section key={current.id} className="dx-card dx-question">
           <div className="dx-chip">{current.topic_name}</div>
-          <p className="dx-qtext">{current.question_text}</p>
-          <Diagram path={current.diagram_url} />
+          <p className="dx-qtext"><MathText>{current.question_text}</MathText></p>
+          <QuestionDiagram path={current.diagram_url} />
 
           <div className="dx-options">
             {current.options.map((opt) => {
@@ -617,17 +679,25 @@ export default function PracticePage({ subject, onExit }) {
                   type="button"
                   className={`dx-option${isSelected ? " dx-option--selected" : ""}`}
                   onClick={() => choose(opt.label)}
-                  disabled={phase === "submitting"}
+                  disabled={timeUp || phase === "submitting"}
                   aria-pressed={isSelected}
                 >
                   <span className="dx-letter">{opt.label}</span>
-                  <span className="dx-option-text">{opt.text}</span>
+                  <span className="dx-option-text"><MathText>{opt.text}</MathText></span>
                 </button>
               );
             })}
           </div>
+          <QuestionTools
+            key={`tools-${current.id}`}
+            questionId={current.id}
+            saved={savedIds.has(current.id)}
+            onSavedChange={changeSaved}
+          />
         </section>
       )}
+
+      <p className="dx-keys">Keyboard: A to E to answer, ← and → to move.</p>
 
       <nav className="dx-nav">
         <button
@@ -663,7 +733,7 @@ export default function PracticePage({ subject, onExit }) {
             onClick={submit}
             disabled={phase === "submitting"}
           >
-            Submit practice
+            {mode === "mock" ? "Submit mock" : "Submit practice"}
           </button>
         ) : (
           <button
