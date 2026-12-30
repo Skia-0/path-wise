@@ -6,7 +6,7 @@ import httpx
 from jose import jwt, JWTError
 from fastapi import HTTPException, status, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from supabase import create_client
+from supabase import ClientOptions, create_client
 
 from app.config import get_settings
 from app.db.supabase_client import supabase_admin
@@ -93,7 +93,11 @@ def register_user(payload: UserRegisterRequest) -> TokenResponse:
         logger.error(f"User registration failed for {payload.email}: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Registration failed: {str(e)}"
+            detail=(
+                "An account with this email already exists. Log in instead."
+                if "already" in str(e).lower()
+                else "Could not create your account. Please check your details and try again."
+            )
         )
 
     # Step 2: create one user_subjects row per chosen subject only
@@ -247,24 +251,85 @@ def get_account_details(user_id: str) -> AccountDetailsResponse:
         email=user.email or "",
         full_name=meta.get("full_name") or meta.get("first_name") or "",
         created_at=created.isoformat() if hasattr(created, "isoformat") else str(created),
+        is_researcher=is_researcher(user_id),
     )
+
+
+def is_researcher(user_id: str) -> bool:
+    """RESEARCHER_USER_IDS is a comma-separated list of user ids. With none set, nobody has access."""
+    allowed = {item.strip() for item in os.getenv("RESEARCHER_USER_IDS", "").split(",") if item.strip()}
+    return str(user_id) in allowed
+
+
+def _password_is_correct(user_id: str, email: str, password: str) -> bool:
+    """Checks a signed-in user's password. A network failure is raised as a 503, not as a wrong password."""
+    try:
+        signed_in = _get_auth_client().auth.sign_in_with_password({"email": email, "password": password})
+        return bool(signed_in.user) and str(signed_in.user.id) == str(user_id)
+    except httpx.HTTPError as e:
+        logger.error(f"Supabase Auth unreachable during a password check for {user_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not check your password right now. Nothing was changed."
+        )
+    except Exception:
+        return False
+
+
+def _set_password(user_id: str, new_password: str) -> None:
+    try:
+        supabase_admin.auth.admin.update_user_by_id(user_id, {"password": new_password})
+    except Exception as e:
+        logger.error(f"Could not update the password for {user_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not save the new password. Please try again."
+        )
+
+
+def change_password(user_id: str, email: str, current_password: str, new_password: str) -> None:
+    if not _password_is_correct(user_id, email, current_password):
+        # 403 and not 401: the frontend signs the user out on a 401.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Your current password is not correct.")
+    _set_password(user_id, new_password)
+    logger.info(f"Password changed for {user_id}")
+
+
+def send_password_reset(email: str) -> None:
+    """
+    Asks Supabase to email a reset link. The caller always gives the same reply, so nobody
+    can use this to find out which emails have accounts.
+    """
+    redirect_to = os.getenv("FRONTEND_URL", "https://path-wise-kmd3.vercel.app").rstrip("/") + "/"
+    try:
+        # The implicit flow puts the token in the link, so it also works on another device.
+        client = create_client(
+            os.getenv("SUPABASE_URL", ""),
+            os.getenv("SUPABASE_ANON_KEY", ""),
+            ClientOptions(flow_type="implicit"),
+        )
+        client.auth.reset_password_for_email(email.strip().lower(), {"redirect_to": redirect_to})
+    except Exception as e:
+        logger.error(f"Password reset email was not sent: {str(e)}")
+
+
+def reset_password(access_token: str, new_password: str) -> None:
+    try:
+        user = _get_auth_client().auth.get_user(access_token).user
+        user_id = user.id
+    except Exception as e:
+        logger.warning(f"Rejected a password reset link: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This reset link has expired or was already used. Ask for a new one."
+        )
+    _set_password(user_id, new_password)
+    logger.info(f"Password reset by email for {user_id}")
 
 
 def delete_account(user_id: str, email: str, password: str) -> None:
     """Deletes the user's records and then the sign-in account. The password is checked first."""
-    try:
-        signed_in = _get_auth_client().auth.sign_in_with_password({"email": email, "password": password})
-        verified = bool(signed_in.user) and str(signed_in.user.id) == str(user_id)
-    except httpx.HTTPError as e:
-        logger.error(f"Supabase Auth unreachable during account deletion for {user_id}: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not check your password right now. Nothing was deleted."
-        )
-    except Exception:
-        verified = False
-
-    if not verified:
+    if not _password_is_correct(user_id, email, password):
         # 403 and not 401: the frontend signs the user out on a 401.
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

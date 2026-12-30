@@ -35,7 +35,7 @@ _Optional:_ `solution` (read by practice review if present) _(inferred)_.
 
 **practice_sessions**
 `id`, `user_id`, `subject`, `question_ids` (array), `shuffled_options` (json), `target_tier`,
-`status` (in_progress | completed), `score`, `completed_at`, `questions_attempted`, `questions_correct`,
+`status` (in_progress | completed), `mode` (adaptive | mock | retry), `score`, `completed_at`, `questions_attempted`, `questions_correct`,
 `accuracy` (percentage of attempted questions that were correct; "I don't know" is not an attempt).
 
 **attempt_answers** — one row per student, attempt and question
@@ -44,6 +44,9 @@ _Optional:_ `solution` (read by practice review if present) _(inferred)_.
 
 **seen_questions**
 `user_id`, `question_id`, `subject`. Used to avoid repeating questions.
+
+**bookmarks**
+`user_id`, `question_id` (-> questions.id), `created_at`. Rows go when the user or question is deleted.
 
 ## Feedback and events
 

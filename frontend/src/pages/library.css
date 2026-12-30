@@ -1,0 +1,9 @@
+.lib-form { display: grid; grid-template-columns: 200px 1fr auto; gap: 10px; margin-bottom: 18px; }
+.lib-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.lib-text { margin: 0; font-size: 17px; line-height: 1.55; }
+.lib-options { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.lib-options li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.lib-options .lib-correct { border-color: var(--success); background: rgba(34, 197, 94, 0.14); }
+.lib-explain { margin: 0; line-height: 1.6; color: var(--text-soft); }
+.lib-count { margin-bottom: 14px; }
+@media (max-width: 640px) { .lib-form { grid-template-columns: 1fr; } }

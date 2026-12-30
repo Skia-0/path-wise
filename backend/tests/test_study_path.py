@@ -15,6 +15,7 @@ class _Query:
     def __init__(self, tables, name):
         self.rows = list(tables.get(name, []))
         self.filters = []
+        self.window = slice(None)
 
     def select(self, *_a, **_k):
         return self
@@ -28,8 +29,15 @@ class _Query:
         self.filters.append(lambda r, c=col: str(r.get(c)) in allowed)
         return self
 
+    def order(self, *_a, **_k):
+        return self
+
+    def range(self, start, end):
+        self.window = slice(start, end + 1)
+        return self
+
     def execute(self):
-        rows = [r for r in self.rows if all(f(r) for f in self.filters)]
+        rows = [r for r in self.rows if all(f(r) for f in self.filters)][self.window]
         return types.SimpleNamespace(data=rows)
 
 

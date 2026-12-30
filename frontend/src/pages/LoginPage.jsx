@@ -4,7 +4,7 @@ import "./auth.css";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function LoginPage({ onLoginSuccess, onGoToSignup }) {
+function LoginPage({ onLoginSuccess, onGoToSignup, onForgotPassword }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -105,6 +105,12 @@ function LoginPage({ onLoginSuccess, onGoToSignup }) {
             {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
+
+        <p className="switch-row">
+          <button type="button" className="link-btn" onClick={onForgotPassword}>
+            Forgot your password?
+          </button>
+        </p>
 
         <p className="switch-row">
           New to Path-Wise?{" "}

@@ -17,18 +17,40 @@ from app.models.practice import (
 from app.services.adaptive_engine import (
     _format_questions,
     _mark_seen,
+    _parse_ts,
     _save_attempt_answer,
+    _select_diagnostic_questions,
     _topic_fields,
     get_tier_from_score,
     get_waec_grade,
     shuffle_options_for_question,
 )
-from app.services.study_path_service import get_study_path
+from app.services.study_path_service import get_study_path, graded_answers_in_order, load_user_answers
 from app.utils.logger import logger
 
 MIN_PRACTICE_QUESTIONS = 20
 VALID_OPTIONS = {"A", "B", "C", "D", "E"}
 QUESTION_POOL_LIMIT = 1000
+MOCK_QUESTION_COUNT = 50
+RETRY_QUESTION_COUNT = 20
+# Time WAEC allows for the 50-question objective paper of each subject.
+MOCK_MINUTES = {"Core Mathematics": 90, "Elective Physics": 75}
+
+
+def _mode(session: Dict[str, Any]) -> str:
+    return session.get("mode") or "adaptive"
+
+
+def _seconds_left(session: Dict[str, Any]) -> Optional[int]:
+    """Time left in a mock, counted from when it was started. None for sessions without a limit."""
+    if _mode(session) != "mock":
+        return None
+    limit = MOCK_MINUTES.get(session["subject"], 90) * 60
+    started = _parse_ts(session.get("started_at"))
+    if started is None:
+        return limit
+    used = (datetime.now(timezone.utc) - started).total_seconds()
+    return max(0, int(limit - used))
 
 
 def _load_session(user_id: str, session_id: str) -> Dict[str, Any]:
@@ -196,11 +218,13 @@ def _build_submit_response(
         subject=session["subject"],
         score=score,
         target_tier=session["target_tier"],
-        new_tier=get_tier_from_score(score),
+        # Only adaptive practice moves the tier. A mock or a retry leaves it as it was.
+        new_tier=get_tier_from_score(score) if _mode(session) == "adaptive" else session["target_tier"],
         waec_grade=get_waec_grade(score),
         completed_at=completed_at,
         topic_breakdown=_topic_breakdown(q_ids, q_dict, correct_ids),
         question_reviews=question_reviews,
+        mode=_mode(session),
     )
 
 
@@ -236,6 +260,8 @@ def _resume_practice(user_id: str, session: Dict[str, Any]) -> PracticeStartResp
         total_questions=len(questions),
         questions=questions,
         saved_answers=_saved_answers(user_id, session_id),
+        mode=_mode(session),
+        seconds_left=_seconds_left(session),
     )
 
 
@@ -292,6 +318,7 @@ def start_practice(
     user_id: str,
     subject: str,
     num_questions: int = MIN_PRACTICE_QUESTIONS,
+    mode: str = "adaptive",
 ) -> PracticeStartResponse:
     if num_questions < MIN_PRACTICE_QUESTIONS:
         raise HTTPException(
@@ -309,11 +336,24 @@ def start_practice(
             .eq("user_id", user_id)
             .eq("subject", subject)
             .eq("status", "in_progress")
-            .limit(1)
             .execute()
         )
-        if open_res.data:
-            return _resume_practice(user_id, open_res.data[0])
+        for open_session in open_res.data or []:
+            if _mode(open_session) == mode:
+                return _resume_practice(user_id, open_session)
+
+        if mode == "mock":
+            chosen = _select_diagnostic_questions(subject, MOCK_QUESTION_COUNT)
+            random.shuffle(chosen)
+            return _create_session(user_id, subject, current_tier, chosen, mode)
+        if mode == "retry":
+            chosen = _wrong_questions(user_id, subject)
+            if not chosen:
+                raise HTTPException(
+                    status_code=400,
+                    detail="You have no wrong answers to retry in this subject. Try a practice session first.",
+                )
+            return _create_session(user_id, subject, current_tier, chosen, mode)
 
         # Get user's weak focus topics to prioritize in practice
         study_path_data = get_study_path(user_id, subject)
@@ -335,6 +375,8 @@ def start_practice(
             .limit(QUESTION_POOL_LIMIT)
             .execute()
         )
+    except HTTPException:
+        raise
     except (httpx.RequestError, Exception) as err:
         logger.warning(f"Database connection glitch in start_practice: {err}")
         raise HTTPException(
@@ -378,6 +420,39 @@ def start_practice(
             detail=f"Not enough {subject} questions are available for practice yet.",
         )
 
+    return _create_session(user_id, subject, current_tier, selected_raw, "adaptive")
+
+
+def _wrong_questions(user_id: str, subject: str) -> List[Dict[str, Any]]:
+    """Questions whose most recent graded answer was wrong, newest mistakes first."""
+    latest: Dict[str, bool] = {}
+    for answer in graded_answers_in_order(load_user_answers(user_id)):
+        q_id = str(answer["question_id"])
+        latest.pop(q_id, None)  # re-insert so the order follows the latest answer
+        latest[q_id] = bool(answer["is_correct"])
+    wrong_ids = [q_id for q_id, is_correct in reversed(latest.items()) if not is_correct]
+    if not wrong_ids:
+        return []
+    rows = (
+        supabase_admin.table("questions")
+        .select("*, canonical_topics(*)")
+        .eq("subject", subject)
+        .limit(QUESTION_POOL_LIMIT)
+        .execute()
+        .data
+        or []
+    )
+    by_id = {str(q["id"]): q for q in rows}
+    return [by_id[q_id] for q_id in wrong_ids if q_id in by_id][:RETRY_QUESTION_COUNT]
+
+
+def _create_session(
+    user_id: str,
+    subject: str,
+    current_tier: str,
+    selected_raw: List[Dict[str, Any]],
+    mode: str,
+) -> PracticeStartResponse:
     question_ids: List[str] = []
     shuffled_options_master: Dict[str, Any] = {}
     for q in selected_raw:
@@ -389,21 +464,20 @@ def start_practice(
     q_dict = {str(q["id"]): q for q in selected_raw}
     formatted = _format_questions(question_ids, q_dict, shuffled_options_master)
 
+    record = {
+        "user_id": user_id,
+        "subject": subject,
+        "question_ids": question_ids,
+        "shuffled_options": shuffled_options_master,
+        "target_tier": current_tier,
+        "status": "in_progress",
+    }
+    if mode != "adaptive":
+        record["mode"] = mode
+        record["started_at"] = datetime.now(timezone.utc).isoformat()
+
     try:
-        session_res = (
-            supabase_admin.table("practice_sessions")
-            .insert(
-                {
-                    "user_id": user_id,
-                    "subject": subject,
-                    "question_ids": question_ids,
-                    "shuffled_options": shuffled_options_master,
-                    "target_tier": current_tier,
-                    "status": "in_progress",
-                }
-            )
-            .execute()
-        )
+        session_res = supabase_admin.table("practice_sessions").insert(record).execute()
     except (httpx.RequestError, Exception) as err:
         logger.warning(f"Database error inserting practice session: {err}")
         raise HTTPException(
@@ -424,6 +498,8 @@ def start_practice(
         total_questions=len(formatted),
         questions=formatted,
         saved_answers=[],
+        mode=mode,
+        seconds_left=_seconds_left(record),
     )
 
 
@@ -516,10 +592,12 @@ def submit_practice(
 
         _save_session_summary(user_id, session_id, graded)
 
-        new_tier = get_tier_from_score(score)
-        supabase_admin.table("user_subjects").update(
-            {"current_tier": new_tier, "updated_at": now_str}
-        ).eq("user_id", user_id).eq("subject", session["subject"]).execute()
+        new_tier = session["target_tier"]
+        if _mode(session) == "adaptive":
+            new_tier = get_tier_from_score(score)
+            supabase_admin.table("user_subjects").update(
+                {"current_tier": new_tier, "updated_at": now_str}
+            ).eq("user_id", user_id).eq("subject", session["subject"]).execute()
 
     except (httpx.RequestError, Exception) as err:
         logger.error(f"Error submitting practice session: {err}")

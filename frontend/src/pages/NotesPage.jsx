@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
 import { fetchTopicNotes } from "../api/notes";
+import MathText from "../components/MathText";
 import "./notes.css";
 
 const ALL_SUBJECTS = ["Core Mathematics", "Elective Physics"];
@@ -66,7 +67,7 @@ function FormattedNoteView({ note }) {
       {summaryText && (
         <section className="note-section note-section--overview">
           <h4 className="note-section-title">📌 Topic Overview</h4>
-          <p className="note-text">{summaryText}</p>
+          <p className="note-text"><MathText>{summaryText}</MathText></p>
         </section>
       )}
 
@@ -83,7 +84,7 @@ function FormattedNoteView({ note }) {
                   ) : (
                     <span className="note-def-term">Definition {i + 1}</span>
                   )}
-                  <p className="note-def-body">{body}</p>
+                  <p className="note-def-body"><MathText>{body}</MathText></p>
                 </article>
               );
             })}
@@ -100,7 +101,7 @@ function FormattedNoteView({ note }) {
               return (
                 <div key={i} className="note-formula-card">
                   {title && <div className="note-formula-label">{title}</div>}
-                  <div className="note-formula-box">{body || String(item)}</div>
+                  <div className="note-formula-box"><MathText>{body || String(item)}</MathText></div>
                 </div>
               );
             })}
@@ -120,7 +121,7 @@ function FormattedNoteView({ note }) {
                     <span className="note-trap-badge">Trap {i + 1}</span>
                     {title && <h5 className="note-trap-title">{title}</h5>}
                   </div>
-                  <p className="note-trap-body">{body || String(item)}</p>
+                  <p className="note-trap-body"><MathText>{body || String(item)}</MathText></p>
                 </article>
               );
             })}
@@ -142,7 +143,7 @@ function FormattedNoteView({ note }) {
                   </span>
                   <div className="note-tip-content">
                     {title && <h5 className="note-tip-title">{title}</h5>}
-                    <p className="note-tip-body">{body || String(item)}</p>
+                    <p className="note-tip-body"><MathText>{body || String(item)}</MathText></p>
                   </div>
                 </li>
               );

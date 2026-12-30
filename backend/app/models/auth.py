@@ -17,6 +17,20 @@ def _check_subject(value: str) -> str:
 NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z' \-]{0,39}")
 
 
+def check_password_rules(v: str) -> str:
+    if len(v.encode('utf-8')) > 72:
+        raise ValueError("Password cannot exceed 72 bytes")
+    if len(v) < 8:
+        raise ValueError("Password must be at least 8 characters long")
+    if not re.search(r"[A-Z]", v):
+        raise ValueError("Password must contain at least one uppercase letter")
+    if not re.search(r"\d", v):
+        raise ValueError("Password must contain at least one number")
+    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", v):
+        raise ValueError("Password must contain at least one special character")
+    return v
+
+
 class UserRegisterRequest(BaseModel):
     email: EmailStr
     password: str
@@ -77,17 +91,7 @@ class UserRegisterRequest(BaseModel):
 
     @field_validator('password')
     def validate_password(cls, v: str) -> str:
-        if len(v.encode('utf-8')) > 72:
-            raise ValueError("Password cannot exceed 72 bytes")
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters long")
-        if not re.search(r"[A-Z]", v):
-            raise ValueError("Password must contain at least one uppercase letter")
-        if not re.search(r"\d", v):
-            raise ValueError("Password must contain at least one number")
-        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", v):
-            raise ValueError("Password must contain at least one special character")
-        return v
+        return check_password_rules(v)
 
     @field_validator('subjects')
     def validate_subjects(cls, v: List[str]) -> List[str]:
@@ -143,7 +147,30 @@ class AccountDetailsResponse(BaseModel):
     email: str
     full_name: str
     created_at: str
+    is_researcher: bool = False
 
 
 class AccountDeleteRequest(BaseModel):
     password: str
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+    @field_validator('new_password')
+    def validate_new_password(cls, v: str) -> str:
+        return check_password_rules(v)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetRequest(BaseModel):
+    access_token: str
+    new_password: str
+
+    @field_validator('new_password')
+    def validate_new_password(cls, v: str) -> str:
+        return check_password_rules(v)

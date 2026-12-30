@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
+from app.db.paging import fetch_all
 from app.db.supabase_client import supabase_admin
 from app.services.bkt_engine import update_bkt, DEFAULT_P_INIT
 from app.utils.logger import logger
@@ -44,6 +45,16 @@ def _get_topic_info(q: Dict[str, Any]) -> Tuple[str, str]:
     return str(code), str(name)
 
 
+def load_user_answers(user_id: str) -> List[Dict[str, Any]]:
+    """All stored answers of one user, across subjects and sessions."""
+    return fetch_all(
+        lambda: supabase_admin.table("attempt_answers")
+        .select("id, question_id, is_correct, answered_at")
+        .eq("user_id", user_id)
+        .order("id")
+    )
+
+
 def get_study_path(user_id: str, subject: str) -> Dict[str, Any]:
     """
     Calculates BKT skill mastery probabilities P(L) for a user and subject across diagnostic and practice.
@@ -61,17 +72,9 @@ def get_study_path(user_id: str, subject: str) -> Dict[str, Any]:
             return {"subject": subject, "focus_topics": [], "all_topics": []}
 
         q_map = {str(q["id"]): q for q in questions}
-        q_ids = list(q_map.keys())
-
-        # Query attempt answers without referencing missing created_at column
-        answers_res = (
-            supabase_admin.table("attempt_answers")
-            .select("question_id, is_correct, answered_at")
-            .eq("user_id", user_id)
-            .in_("question_id", q_ids)
-            .execute()
-        )
-        answers = graded_answers_in_order(answers_res.data or [])
+        # Answers to the other subject are skipped below. Listing every question id in the
+        # request would make the URL too long as the question bank grows.
+        answers = graded_answers_in_order(load_user_answers(user_id))
 
         stats: Dict[str, Dict[str, Any]] = {}
 

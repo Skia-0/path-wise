@@ -9,6 +9,9 @@ from app.models.auth import (
     SubjectAddedResponse,
     AccountDetailsResponse,
     AccountDeleteRequest,
+    PasswordChangeRequest,
+    ForgotPasswordRequest,
+    PasswordResetRequest,
 )
 from app.services.auth_service import (
     register_user,
@@ -17,6 +20,9 @@ from app.services.auth_service import (
     enrol_subject,
     get_account_details,
     delete_account,
+    change_password,
+    send_password_reset,
+    reset_password,
 )
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
@@ -62,3 +68,28 @@ def remove_account(
     """Permanently deletes the signed-in user's account and records."""
     delete_account(current_user.id, current_user.email, payload.password)
     return {"status": "deleted"}
+
+
+@router.post("/change-password")
+@limiter.limit("5/15minutes")
+def update_password(
+    request: Request,
+    payload: PasswordChangeRequest,
+    current_user: UserProfileResponse = Depends(get_current_user),
+):
+    change_password(current_user.id, current_user.email, payload.current_password, payload.new_password)
+    return {"status": "changed"}
+
+
+@router.post("/forgot-password")
+@limiter.limit("5/15minutes")
+def forgot_password(request: Request, payload: ForgotPasswordRequest):
+    send_password_reset(payload.email)
+    return {"status": "ok"}
+
+
+@router.post("/reset-password")
+@limiter.limit("5/15minutes")
+def set_new_password(request: Request, payload: PasswordResetRequest):
+    reset_password(payload.access_token, payload.new_password)
+    return {"status": "changed"}

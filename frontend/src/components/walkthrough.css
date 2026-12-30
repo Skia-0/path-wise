@@ -1,0 +1,23 @@
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+.tour-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-solid);
+  color: var(--text);
+}
+.tour-card h2 { margin: 0 0 10px; font-size: 22px; }
+.tour-card p { margin: 0 0 22px; line-height: 1.6; color: var(--text-soft); }
+.tour-card .tour-count { margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
+.tour-actions { display: flex; justify-content: space-between; gap: 12px; }

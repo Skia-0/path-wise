@@ -26,7 +26,11 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+const SERVER_ERROR = "Something went wrong on our side. Please try again in a moment.";
+
 function extractMessage(data, status) {
+  // A 500 can carry technical details that mean nothing to a student.
+  if (status === 500) return SERVER_ERROR;
   if (status === 429) {
     return "Too many attempts. Please wait a few minutes before trying again.";
   }
@@ -35,12 +39,12 @@ function extractMessage(data, status) {
     return detail;
   }
   if (Array.isArray(detail)) {
-    const messages = detail.map((item) => item?.msg).filter(Boolean);
+    const messages = detail.map((item) => item?.msg?.replace(/^Value error, /, "")).filter(Boolean);
     if (messages.length > 0) {
       return messages.join("; ");
     }
   }
-  return `Request failed with status ${status}.`;
+  return SERVER_ERROR;
 }
 
 let activeSlowRequests = 0;
@@ -82,7 +86,7 @@ export async function apiRequest(path, { method = "GET", body, auth = true } = {
     });
   } catch {
     throw new ApiError(
-      "Cannot reach the Path-Wise server. Check that the backend is running.",
+      "Can't reach Path-Wise. Check your internet connection and try again.",
       0,
       null
     );
@@ -121,3 +125,24 @@ export const api = {
   get: (path, options) => apiRequest(path, { ...options, method: "GET" }),
   post: (path, body, options) => apiRequest(path, { ...options, method: "POST", body }),
 };
+
+export async function downloadFile(path, filename) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+  } catch {
+    throw new ApiError("Can't reach Path-Wise. Check your internet connection and try again.", 0, null);
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(extractMessage(data, response.status), response.status, data?.detail ?? null);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}

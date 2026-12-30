@@ -7,41 +7,15 @@ import {
   recordPaper2SelfMark,
   reportPaper2Solution,
 } from "../api/paper2";
+import MathText from "../components/MathText";
+import QuestionDiagram from "../components/QuestionDiagram";
 import "./paper2.css";
 
 const ALL_SUBJECTS = ["Core Mathematics", "Elective Physics"];
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
-const DIAGRAM_BUCKET = "question-diagrams";
-
-function diagramSrc(path) {
-  if (!path || !SUPABASE_URL) return null;
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${DIAGRAM_BUCKET}/${encoded}`;
-}
 
 function describeError(err) {
   if (err instanceof ApiError && err.message) return err.message;
   return "Something went wrong. Please try again.";
-}
-
-function Diagram({ path }) {
-  const [failed, setFailed] = useState(false);
-  if (!path) return null;
-  const src = diagramSrc(path);
-  if (!src || failed) {
-    const file = path.split("/").pop();
-    return (
-      <div className="p2-diagram-missing" title={path}>
-        Diagram unavailable
-        <div className="p2-diagram-file">{file}</div>
-      </div>
-    );
-  }
-  return (
-    <a href={src} target="_blank" rel="noreferrer" className="p2-diagram-link" title="Open the diagram at full size">
-      <img className="p2-diagram" src={src} alt="Question diagram. Click to open at full size." onError={() => setFailed(true)} />
-    </a>
-  );
 }
 
 function SolutionView({ solution, onReport, reported }) {
@@ -61,14 +35,14 @@ function SolutionView({ solution, onReport, reported }) {
 
       <div className="p2-final">
         <span className="p2-final-label">Final answer</span>
-        <span className="p2-final-value">{solution.final_answer}</span>
+        <span className="p2-final-value"><MathText>{solution.final_answer}</MathText></span>
       </div>
 
       <ol className="p2-steps">
         {solution.steps.map((s, i) => (
           <li key={i} className="p2-step">
             <div className="p2-step-title">{s.title}</div>
-            <pre className="p2-step-working">{s.working}</pre>
+            <pre className="p2-step-working"><MathText>{s.working}</MathText></pre>
           </li>
         ))}
       </ol>
@@ -78,7 +52,7 @@ function SolutionView({ solution, onReport, reported }) {
           <div className="p2-block-title">Key formulae</div>
           <ul>
             {solution.key_formulae.map((f, i) => (
-              <li key={i}>{f}</li>
+              <li key={i}><MathText>{f}</MathText></li>
             ))}
           </ul>
         </div>
@@ -87,14 +61,14 @@ function SolutionView({ solution, onReport, reported }) {
       {solution.common_mistake && (
         <div className="p2-block">
           <div className="p2-block-title">Common mistake</div>
-          <p>{solution.common_mistake}</p>
+          <p><MathText>{solution.common_mistake}</MathText></p>
         </div>
       )}
 
       {solution.is_ai_generated && solution.reference_answer && (
         <details className="p2-reference">
           <summary>Show the stored reference answer</summary>
-          <p>{solution.reference_answer}</p>
+          <p><MathText>{solution.reference_answer}</MathText></p>
         </details>
       )}
 
@@ -138,8 +112,8 @@ function PartCard({ q, solution, onSolution, mark, onMark }) {
         {q.marks != null && <span className="p2-marks">{q.marks} marks</span>}
       </div>
 
-      <p className="p2-question">{q.question_text}</p>
-      <Diagram path={q.diagram_url} />
+      <p className="p2-question"><MathText>{q.question_text}</MathText></p>
+      <QuestionDiagram path={q.diagram_url} />
 
       {!solution && (
         <div className="p2-actions">

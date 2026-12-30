@@ -14,9 +14,22 @@ import PracticePage from "./pages/PracticePage";
 import NotesPage from "./pages/NotesPage";
 import Paper2Page from "./pages/Paper2Page";
 import ProfilePage from "./pages/ProfilePage";
+import ProgressPage from "./pages/ProgressPage";
+import LibraryPage from "./pages/LibraryPage";
+import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordPages";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 
+/** Reads the token Supabase puts in the address when someone opens a password reset email. */
+function readResetLink() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (params.get("type") === "recovery" && params.get("access_token")) {
+    return { token: params.get("access_token") };
+  }
+  return params.has("error_code") ? { token: null } : null;
+}
+
 function AppContent() {
+  const [resetLink, setResetLink] = useState(readResetLink);
   const [signedIn, setSignedIn] = useState(() => Boolean(getToken()));
   const [authView, setAuthView] = useState("login");
   const [route, setRoute] = useState({ name: "dashboard" });
@@ -47,6 +60,11 @@ function AppContent() {
     };
   }, []);
 
+  useEffect(() => {
+    // Take the token out of the address bar and the browser history.
+    if (resetLink) window.history.replaceState(null, "", window.location.pathname);
+  }, [resetLink]);
+
   const handleLoginSuccess = useCallback(() => {
     setSignedIn(true);
     setRoute({ name: "dashboard" });
@@ -63,9 +81,13 @@ function AppContent() {
     setRoute({ name: "diagnostic", subject });
   }, []);
 
-  const handleStartPractice = useCallback((subject) => {
-    setRoute({ name: "practice", subject });
+  const handleStartPractice = useCallback((subject, mode = "adaptive") => {
+    // A new run number gives "Practise again" a fresh page.
+    setRoute((prev) => ({ name: "practice", subject, mode, run: (prev.run ?? 0) + 1 }));
   }, []);
+
+  const handleOpenProgress = useCallback(() => setRoute({ name: "progress" }), []);
+  const handleOpenLibrary = useCallback(() => setRoute({ name: "library" }), []);
 
   const handleOpenNotes = useCallback((subject = "Core Mathematics") => {
     setRoute({ name: "notes", subject });
@@ -93,8 +115,19 @@ function AppContent() {
         </div>
       )}
 
-      {!signedIn ? (
-        authView === "signup" ? (
+      {resetLink ? (
+        <ResetPasswordPage
+          token={resetLink.token}
+          onDone={(view) => {
+            setResetLink(null);
+            handleSignOut();
+            setAuthView(view);
+          }}
+        />
+      ) : !signedIn ? (
+        authView === "forgot" ? (
+          <ForgotPasswordPage onBack={() => setAuthView("login")} />
+        ) : authView === "signup" ? (
           <SignupPage
             onSignupSuccess={handleLoginSuccess}
             onGoToLogin={() => setAuthView("login")}
@@ -103,6 +136,7 @@ function AppContent() {
           <LoginPage
             onLoginSuccess={handleLoginSuccess}
             onGoToSignup={() => setAuthView("signup")}
+            onForgotPassword={() => setAuthView("forgot")}
           />
         )
       ) : route.name === "diagnostic" ? (
@@ -113,9 +147,11 @@ function AppContent() {
         />
       ) : route.name === "practice" ? (
         <PracticePage
-          key={`practice-${route.subject}`}
+          key={`practice-${route.subject}-${route.mode}-${route.run}`}
           subject={route.subject}
+          mode={route.mode}
           onExit={handleExitToDashboard}
+          onRestart={() => handleStartPractice(route.subject, route.mode)}
         />
       ) : route.name === "notes" ? (
         <NotesPage
@@ -129,6 +165,15 @@ function AppContent() {
           initialSubject={route.subject}
           onExit={handleExitToDashboard}
         />
+      ) : route.name === "progress" ? (
+        <ProgressPage
+          onExit={handleExitToDashboard}
+          onOpenNotes={handleOpenNotes}
+          onOpenPaper2={handleOpenPaper2}
+          onStartPractice={handleStartPractice}
+        />
+      ) : route.name === "library" ? (
+        <LibraryPage onExit={handleExitToDashboard} />
       ) : route.name === "profile" ? (
         <ProfilePage onExit={handleExitToDashboard} onSignOut={handleSignOut} />
       ) : (
@@ -147,6 +192,12 @@ function AppContent() {
               onClick={() => handleOpenPaper2()}
             >
               📝 Paper 2 Practice
+            </button>
+            <button type="button" className="btn-ghost" onClick={handleOpenProgress}>
+              📈 Progress
+            </button>
+            <button type="button" className="btn-ghost" onClick={handleOpenLibrary}>
+              🔎 Search &amp; saved
             </button>
             <button
               type="button"

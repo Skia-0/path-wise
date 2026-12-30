@@ -60,13 +60,13 @@
   border-radius: 12px;
   background: rgba(248, 113, 113, 0.1);
   border: 1px solid rgba(248, 113, 113, 0.35);
-  color: #fecaca;
+  color: var(--danger-text);
   font-size: 14px;
 }
 
 .dx-card {
   padding: 28px;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgb(var(--panel) / 0.6);
   border: 1px solid var(--border);
   border-radius: 18px;
   backdrop-filter: blur(14px);
@@ -109,7 +109,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.55);
+  background: rgb(var(--panel) / 0.55);
   color: var(--text);
   font: inherit;
   cursor: pointer;
@@ -173,7 +173,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: rgba(7, 11, 20, 0.7);
+  background: rgb(var(--deep) / 0.7);
   backdrop-filter: blur(4px);
 }
 
@@ -295,3 +295,16 @@
     transition: none !important;
   }
 }
+
+.dx-right { display: flex; align-items: center; gap: 12px; }
+.dx-clock {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dx-clock--low { color: var(--danger); border-color: var(--danger); }
+.dx-share { text-decoration: none; }
+.dx-keys { margin: 0; text-align: center; font-size: 12px; color: var(--text-muted); }
+@media (hover: none) { .dx-keys { display: none; } }

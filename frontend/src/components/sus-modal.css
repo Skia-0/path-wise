@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: rgba(15, 23, 42, 0.82);
+  background-color: rgb(var(--panel) / 0.82);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -12,7 +12,7 @@
 }
 
 .sus-card {
-  background: var(--surface, #1e293b);
+  background: var(--surface-solid);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 16px;
   width: 100%;
@@ -45,13 +45,13 @@
 .sus-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text);
   margin: 0;
 }
 
 .sus-header p {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin: 4px 0 0;
 }
 
@@ -63,13 +63,13 @@
   border: none;
   font-size: 1.75rem;
   line-height: 1;
-  color: #94a3b8;
+  color: var(--text-muted);
   cursor: pointer;
   transition: color 0.15s;
 }
 
 .sus-close-btn:hover {
-  color: #f8fafc;
+  color: var(--text);
 }
 
 .sus-form {
@@ -89,12 +89,12 @@
 .sus-progress span {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--accent, #38bdf8);
+  color: var(--accent, var(--sky));
 }
 
 .sus-progress-bar {
   height: 6px;
-  background: linear-gradient(90deg, #38bdf8, #8b5cf6);
+  background: linear-gradient(90deg, var(--sky), #8b5cf6);
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -106,7 +106,7 @@
 }
 
 .sus-question-item {
-  background: rgba(15, 23, 42, 0.4);
+  background: rgb(var(--panel) / 0.4);
   border: 1px solid rgba(148, 163, 184, 0.1);
   border-radius: 10px;
   padding: 14px 16px;
@@ -115,13 +115,13 @@
 .sus-question-text {
   font-size: 0.95rem;
   font-weight: 500;
-  color: #e2e8f0;
+  color: var(--text-soft);
   margin: 0 0 12px;
   line-height: 1.4;
 }
 
 .sus-q-num {
-  color: var(--accent, #38bdf8);
+  color: var(--accent, var(--sky));
   font-weight: 700;
 }
 
@@ -136,7 +136,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(30, 41, 59, 0.7);
+  background: rgb(var(--panel-2) / 0.7);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 8px;
   padding: 8px 4px;
@@ -152,12 +152,12 @@
 .sus-val {
   font-weight: 700;
   font-size: 1rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .sus-lbl {
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-top: 2px;
   line-height: 1.1;
 }
@@ -169,16 +169,16 @@
 
 .sus-likert-label.selected {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.25));
-  border-color: #38bdf8;
+  border-color: var(--sky);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
 .sus-likert-label.selected .sus-val {
-  color: #38bdf8;
+  color: var(--sky);
 }
 
 .sus-likert-label.selected .sus-lbl {
-  color: #f8fafc;
+  color: var(--text);
 }
 
 .sus-feedback-group {
@@ -190,15 +190,15 @@
 .sus-feedback-group label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-soft);
 }
 
 .sus-feedback-group textarea {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgb(var(--panel) / 0.6);
   border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 8px;
   padding: 10px;
-  color: #f8fafc;
+  color: var(--text);
   font-family: inherit;
   font-size: 0.85rem;
   resize: vertical;
@@ -206,7 +206,7 @@
 
 .sus-feedback-group textarea:focus {
   outline: none;
-  border-color: #38bdf8;
+  border-color: var(--sky);
 }
 
 .sus-actions {
@@ -228,20 +228,20 @@
 .sus-score-badge {
   font-size: 2.5rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  background: linear-gradient(135deg, var(--sky), #8b5cf6);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 12px;
 }
 
 .sus-success h3 {
-  color: #f8fafc;
+  color: var(--text);
   font-size: 1.25rem;
   margin: 0 0 8px;
 }
 
 .sus-success p {
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.9rem;
   max-width: 420px;
   margin: 0;
